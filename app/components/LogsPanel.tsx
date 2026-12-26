@@ -5,7 +5,7 @@ import { RefObject } from "react";
 
 type LogsPanelProps = {
   logs: string[];
-  logsEndRef: RefObject<HTMLDivElement>;
+  logsEndRef: RefObject<HTMLDivElement | null>;
 };
 
 /**

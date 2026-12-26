@@ -97,14 +97,14 @@ curl http://localhost:3000/api/health
 
 **最低要求**：
 
-- Node.js 18.0+
+- Node.js 22.x
 - 2GB RAM
 - 10GB 存储空间
 - 稳定网络连接
 
 **推荐配置**：
 
-- Node.js 20.0+
+- Node.js 24.x
 - 4GB RAM
 - 50GB SSD
 - 多核CPU
@@ -118,8 +118,8 @@ curl http://localhost:3000/api/health
 ```bash
 # 使用 nvm 管理 Node.js 版本
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-nvm install 20
-nvm use 20
+nvm install 24
+nvm use 24
 ```
 
 **安装包管理器 (推荐 Bun)**：
