@@ -1,33 +1,33 @@
-import type { Provider } from '../components/Navbar';
+import type { Provider } from "../components/Navbar";
 
 /**
  * Available AI providers configuration
  */
 export const providers: Provider[] = [
   {
-    id: 'openai',
-    name: 'OpenAI',
+    id: "openai",
+    name: "OpenAI",
   },
   {
-    id: 'groq',
-    name: 'Groq',
+    id: "groq",
+    name: "Groq",
   },
   {
-    id: 'qianfan',
-    name: '百度千帆',
-  }
+    id: "qianfan",
+    name: "百度千帆",
+  },
 ];
 
 /**
  * Default provider ID
  */
-export const DEFAULT_PROVIDER = 'openai';
+export const DEFAULT_PROVIDER = "openai";
 
 /**
  * Get provider display name by ID
  */
 export function getProviderName(id: string): string {
-  const provider = providers.find(p => p.id === id);
+  const provider = providers.find((p) => p.id === id);
   return provider?.name || id;
 }
 
@@ -35,5 +35,5 @@ export function getProviderName(id: string): string {
  * Validate if provider ID is supported
  */
 export function isValidProvider(id: string): boolean {
-  return providers.some(p => p.id === id);
-} 
+  return providers.some((p) => p.id === id);
+}

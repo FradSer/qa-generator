@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Button,
@@ -8,10 +8,10 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-  Textarea
-} from '@heroui/react';
-import { Dispatch, SetStateAction } from 'react';
-import { Region } from '../../config/config';
+  Textarea,
+} from "@heroui/react";
+import { Dispatch, SetStateAction } from "react";
+import { Region } from "../../config/config";
 
 type AddRegionModalProps = {
   isOpen: boolean;
@@ -29,9 +29,8 @@ export function AddRegionModal({
   onClose,
   newRegion,
   setNewRegion,
-  onSubmit
+  onSubmit,
 }: AddRegionModalProps) {
-  
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,8 +38,8 @@ export function AddRegionModal({
   };
 
   return (
-    <Modal 
-      isOpen={isOpen} 
+    <Modal
+      isOpen={isOpen}
       onClose={onClose}
       className="bg-white/95 backdrop-blur-sm border border-slate-200/70 shadow-lg rounded-2xl"
     >
@@ -57,7 +56,9 @@ export function AddRegionModal({
               label="Region Name"
               placeholder="Enter region name"
               value={newRegion.name}
-              onChange={(e) => setNewRegion({ ...newRegion, name: e.target.value })}
+              onChange={(e) =>
+                setNewRegion({ ...newRegion, name: e.target.value })
+              }
               className="w-full"
               startContent={
                 <i className="ri-map-pin-line text-blue-600 flex-shrink-0"></i>
@@ -67,7 +68,9 @@ export function AddRegionModal({
               label="Pinyin"
               placeholder="Enter pinyin"
               value={newRegion.pinyin}
-              onChange={(e) => setNewRegion({ ...newRegion, pinyin: e.target.value })}
+              onChange={(e) =>
+                setNewRegion({ ...newRegion, pinyin: e.target.value })
+              }
               className="w-full"
               startContent={
                 <i className="ri-keyboard-line text-blue-500 flex-shrink-0"></i>
@@ -77,7 +80,9 @@ export function AddRegionModal({
               label="Description"
               placeholder="Enter region description"
               value={newRegion.description}
-              onChange={(e) => setNewRegion({ ...newRegion, description: e.target.value })}
+              onChange={(e) =>
+                setNewRegion({ ...newRegion, description: e.target.value })
+              }
               className="w-full"
               startContent={
                 <i className="ri-file-text-line text-blue-500 flex-shrink-0"></i>
@@ -106,4 +111,4 @@ export function AddRegionModal({
       </ModalContent>
     </Modal>
   );
-} 
+}

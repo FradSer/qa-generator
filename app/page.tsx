@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { Region, regions } from '../config/config';
-import { AddRegionModal } from './components/AddRegionModal';
-import { LogsPanel } from './components/LogsPanel';
-import { NavbarComponent } from './components/Navbar';
-import { SettingsPanel } from './components/SettingsPanel';
-import { DEFAULT_PROVIDER, providers } from './config/providers';
+import { useEffect, useRef, useState } from "react";
+import { Region, regions } from "../config/config";
+import { AddRegionModal } from "./components/AddRegionModal";
+import { LogsPanel } from "./components/LogsPanel";
+import { NavbarComponent } from "./components/Navbar";
+import { SettingsPanel } from "./components/SettingsPanel";
+import { DEFAULT_PROVIDER, providers } from "./config/providers";
 
 // Types from the original codebase
 type GenerationOptions = {
-  mode: 'questions' | 'answers' | 'all';
+  mode: "questions" | "answers" | "all";
   region: string;
   totalCount: number;
   workerCount: number;
@@ -23,7 +23,7 @@ type GenerationOptions = {
 
 export default function ControlPanel() {
   const [options, setOptions] = useState<GenerationOptions>({
-    mode: 'questions',
+    mode: "questions",
     region: regions[0].name,
     totalCount: 100,
     workerCount: 5,
@@ -31,7 +31,7 @@ export default function ControlPanel() {
     maxAttempts: 3,
     batchSize: 5,
     delay: 1000,
-    provider: DEFAULT_PROVIDER
+    provider: DEFAULT_PROVIDER,
   });
 
   const [selectedProvider, setSelectedProvider] = useState(DEFAULT_PROVIDER);
@@ -40,9 +40,9 @@ export default function ControlPanel() {
   const [logs, setLogs] = useState<string[]>([]);
   const [showAddRegion, setShowAddRegion] = useState(false);
   const [newRegion, setNewRegion] = useState<Partial<Region>>({
-    name: '',
-    pinyin: '',
-    description: ''
+    name: "",
+    pinyin: "",
+    description: "",
   });
   const logsEndRef = useRef<HTMLDivElement>(null);
   const processRef = useRef<AbortController | null>(null);
@@ -50,15 +50,15 @@ export default function ControlPanel() {
   // Auto-scroll logs to bottom
   useEffect(() => {
     if (logsEndRef.current) {
-      logsEndRef.current.scrollIntoView({ behavior: 'smooth' });
+      logsEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [logs]);
 
   // 监听 selectedProvider 变化，更新 options
   useEffect(() => {
-    setOptions(prev => ({
+    setOptions((prev) => ({
       ...prev,
-      provider: selectedProvider
+      provider: selectedProvider,
     }));
   }, [selectedProvider]);
 
@@ -67,36 +67,36 @@ export default function ControlPanel() {
     setIsRunning(true);
     setLogs([
       `Starting ${options.mode} generation for region ${options.region}...`,
-      `Using provider: ${options.provider}`
+      `Using provider: ${options.provider}`,
     ]);
 
     processRef.current = new AbortController();
 
     try {
-      const response = await fetch('/api/generate', {
-        method: 'POST',
+      const response = await fetch("/api/generate", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(options),
         signal: processRef.current.signal,
       });
 
       if (!response.ok) {
-        throw new Error('Failed to start generation process');
+        throw new Error("Failed to start generation process");
       }
 
       if (!response.body) {
-        throw new Error('No response body');
+        throw new Error("No response body");
       }
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
-      let buffer = '';
+      let buffer = "";
 
       while (true) {
         const { done, value } = await reader.read();
-        
+
         if (done) {
           if (buffer) {
             processSSEData(buffer);
@@ -105,8 +105,8 @@ export default function ControlPanel() {
         }
 
         buffer += decoder.decode(value, { stream: true });
-        const messages = buffer.split('\n\n');
-        buffer = messages.pop() || '';
+        const messages = buffer.split("\n\n");
+        buffer = messages.pop() || "";
 
         for (const message of messages) {
           if (message.trim()) {
@@ -115,31 +115,35 @@ export default function ControlPanel() {
         }
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'An unknown error occurred';
-      setLogs(prev => [...prev, `Error: ${message}`]);
+      const message =
+        error instanceof Error ? error.message : "An unknown error occurred";
+      setLogs((prev) => [...prev, `Error: ${message}`]);
     } finally {
       setIsRunning(false);
     }
   };
 
   const processSSEData = (message: string) => {
-    if (message.startsWith('data: ')) {
+    if (message.startsWith("data: ")) {
       try {
         const data = JSON.parse(message.slice(6));
         switch (data.type) {
-          case 'log':
-            setLogs(prev => [...prev, data.message.trim()]);
+          case "log":
+            setLogs((prev) => [...prev, data.message.trim()]);
             break;
-          case 'error':
-            setLogs(prev => [...prev, `Error: ${data.message.trim()}`]);
+          case "error":
+            setLogs((prev) => [...prev, `Error: ${data.message.trim()}`]);
             break;
-          case 'end':
-            setLogs(prev => [...prev, `Process completed with code ${data.code}`]);
+          case "end":
+            setLogs((prev) => [
+              ...prev,
+              `Process completed with code ${data.code}`,
+            ]);
             setIsRunning(false);
             break;
         }
       } catch (error) {
-        console.error('Error parsing SSE data:', error);
+        console.error("Error parsing SSE data:", error);
       }
     }
   };
@@ -147,21 +151,22 @@ export default function ControlPanel() {
   const handleStop = async () => {
     if (processRef.current) {
       processRef.current.abort();
-      setLogs(prev => [...prev, 'Stopping generation process...']);
-      
+      setLogs((prev) => [...prev, "Stopping generation process..."]);
+
       try {
-        const response = await fetch('/api/generate/stop', {
-          method: 'POST',
+        const response = await fetch("/api/generate/stop", {
+          method: "POST",
         });
-        
+
         if (!response.ok) {
-          throw new Error('Failed to stop generation process');
+          throw new Error("Failed to stop generation process");
         }
-        
-        setLogs(prev => [...prev, 'Generation process stopped.']);
+
+        setLogs((prev) => [...prev, "Generation process stopped."]);
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'An unknown error occurred';
-        setLogs(prev => [...prev, `Error stopping process: ${message}`]);
+        const message =
+          error instanceof Error ? error.message : "An unknown error occurred";
+        setLogs((prev) => [...prev, `Error stopping process: ${message}`]);
       } finally {
         setIsRunning(false);
       }
@@ -170,22 +175,22 @@ export default function ControlPanel() {
 
   const handleAddRegion = async (regionData: Partial<Region>) => {
     try {
-      const response = await fetch('/api/regions', {
-        method: 'POST',
+      const response = await fetch("/api/regions", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(regionData),
       });
-      
+
       if (!response.ok) {
-        throw new Error('Failed to add region');
+        throw new Error("Failed to add region");
       }
-      
+
       window.location.reload();
     } catch (error) {
-      console.error('Error adding region:', error);
-      alert('Failed to add region. Please try again.');
+      console.error("Error adding region:", error);
+      alert("Failed to add region. Please try again.");
     }
   };
 
@@ -193,16 +198,16 @@ export default function ControlPanel() {
     <main className="h-screen overflow-auto bg-slate-50">
       {/* Subtle grid background */}
       <div className="absolute inset-0 bg-grid-slate-200/60 [mask-image:radial-gradient(ellipse_90%_90%_at_50%_50%,#fff,transparent)]"></div>
-      
+
       {/* Navigation Bar */}
-      <NavbarComponent 
-        title="QA Generator Control Panel" 
-        isRunning={isRunning} 
+      <NavbarComponent
+        title="QA Generator Control Panel"
+        isRunning={isRunning}
         providers={providers}
         selectedProvider={selectedProvider}
         onProviderChange={setSelectedProvider}
       />
-      
+
       {/* Main Content */}
       <div className="relative mt-[72px] min-h-[calc(100vh-72px)]">
         <div className="px-6 pb-6 lg:h-full lg:overflow-hidden">
@@ -216,19 +221,19 @@ export default function ControlPanel() {
               handleStop={handleStop}
               onAddRegionClick={() => setShowAddRegion(true)}
             />
-            
+
             {/* Logs Panel */}
             <LogsPanel logs={logs} logsEndRef={logsEndRef} />
           </div>
         </div>
       </div>
-      
+
       {/* Add Region Modal */}
       <AddRegionModal
         isOpen={showAddRegion}
         onClose={() => {
           setShowAddRegion(false);
-          setNewRegion({ name: '', pinyin: '', description: '' });
+          setNewRegion({ name: "", pinyin: "", description: "" });
         }}
         newRegion={newRegion}
         setNewRegion={setNewRegion}
@@ -236,4 +241,4 @@ export default function ControlPanel() {
       />
     </main>
   );
-} 
+}

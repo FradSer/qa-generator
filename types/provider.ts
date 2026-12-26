@@ -22,13 +22,16 @@ export interface StreamResponse {
  * Base interface for AI provider client
  */
 export interface AIProviderClient {
-  chat(params: {
-    messages: Array<{ role: string; content: string }>;
-    stream?: boolean;
-    temperature?: number;
-    maxTokens?: number;
-    topP?: number;
-  }, model?: string): Promise<any>;
+  chat(
+    params: {
+      messages: Array<{ role: string; content: string }>;
+      stream?: boolean;
+      temperature?: number;
+      maxTokens?: number;
+      topP?: number;
+    },
+    model?: string,
+  ): Promise<any>;
 }
 
 /**
@@ -36,5 +39,9 @@ export interface AIProviderClient {
  */
 export interface AIProviderService {
   generateAnswer(question: string, maxAttempts?: number): Promise<any>;
-  generateQuestionsFromPrompt(regionName: string, batchSize: number, maxAttempts?: number): Promise<string>;
+  generateQuestionsFromPrompt(
+    regionName: string,
+    batchSize: number,
+    maxAttempts?: number,
+  ): Promise<string>;
 }

@@ -2,13 +2,17 @@
  * Result type for handling success/error states in a type-safe way
  * Similar to Rust's Result<T, E> or functional programming Either monad
  */
-export type Result<T, E> = {
+type Success<T> = {
   readonly success: true;
   readonly data: T;
-} | {
+};
+
+type Failure<E> = {
   readonly success: false;
   readonly error: E;
 };
+
+export type Result<T, E> = Success<T> | Failure<E>;
 
 /**
  * Creates a successful result
@@ -27,14 +31,14 @@ export function Err<E>(error: E): Result<never, E> {
 /**
  * Type guard to check if a Result is successful
  */
-export function isOk<T, E>(result: Result<T, E>): result is { success: true; data: T } {
+export function isOk<T, E>(result: Result<T, E>): result is Success<T> {
   return result.success;
 }
 
 /**
  * Type guard to check if a Result is an error
  */
-export function isErr<T, E>(result: Result<T, E>): result is { success: false; error: E } {
+export function isErr<T, E>(result: Result<T, E>): result is Failure<E> {
   return !result.success;
 }
 
@@ -43,7 +47,7 @@ export function isErr<T, E>(result: Result<T, E>): result is { success: false; e
  */
 export function map<T, U, E>(
   result: Result<T, E>,
-  fn: (data: T) => U
+  fn: (data: T) => U,
 ): Result<U, E> {
   return isOk(result) ? Ok(fn(result.data)) : result;
 }
@@ -53,7 +57,7 @@ export function map<T, U, E>(
  */
 export function mapErr<T, E, F>(
   result: Result<T, E>,
-  fn: (error: E) => F
+  fn: (error: E) => F,
 ): Result<T, F> {
   return isErr(result) ? Err(fn(result.error)) : result;
 }
@@ -63,7 +67,7 @@ export function mapErr<T, E, F>(
  */
 export function andThen<T, U, E>(
   result: Result<T, E>,
-  fn: (data: T) => Result<U, E>
+  fn: (data: T) => Result<U, E>,
 ): Result<U, E> {
   return isOk(result) ? fn(result.data) : result;
 }

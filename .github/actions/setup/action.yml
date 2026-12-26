@@ -1,0 +1,17 @@
+name: Install QA Generator dependencies
+description: Use the checked-in Bun lockfile and the Node runtime required by Next.js.
+inputs:
+  node-version:
+    description: Node version for Next.js
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version-file: package.json
+    - run: bun install --frozen-lockfile --ignore-scripts
+      shell: bash
