@@ -19,6 +19,7 @@ QA Generator 是一个基于多AI提供商的智能问答生成系统，支持�
 ## 🌟 系统概述
 
 ### 主要功能
+
 - **多AI提供商支持**：集成百度千帆、Groq、OpenAI
 - **地区化内容生成**：支持中国各地区特色问答
 - **并行处理**：高性能Worker池并发生成
@@ -28,6 +29,7 @@ QA Generator 是一个基于多AI提供商的智能问答生成系统，支持�
 - **安全认证**：API密钥认证和速率限制
 
 ### 技术特性
+
 - **TypeScript** 开发，类型安全
 - **Next.js** Web框架，服务端渲染
 - **Worker池** 并发处理，性能优化
@@ -40,12 +42,14 @@ QA Generator 是一个基于多AI提供商的智能问答生成系统，支持�
 ### 5分钟快速体验
 
 1. **克隆项目**
+
 ```bash
 git clone https://github.com/FradSer/qa-generator.git
 cd qa-generator
 ```
 
 2. **安装依赖**
+
 ```bash
 # 推荐使用 Bun (更快)
 bun install
@@ -56,6 +60,7 @@ yarn install
 ```
 
 3. **配置环境**
+
 ```bash
 # 复制配置模板
 cp .env.production .env
@@ -67,15 +72,17 @@ node scripts/generate-api-key.js --save
 ```
 
 4. **启动系统**
+
 ```bash
 # 开发模式
 bun run dev
 
-# 生产模式  
+# 生产模式
 bun run build && bun run start:next
 ```
 
 5. **验证运行**
+
 ```bash
 # 访问Web界面
 open http://localhost:3000
@@ -89,12 +96,14 @@ curl http://localhost:3000/api/health
 ### 系统要求
 
 **最低要求**：
+
 - Node.js 18.0+
 - 2GB RAM
 - 10GB 存储空间
 - 稳定网络连接
 
 **推荐配置**：
+
 - Node.js 20.0+
 - 4GB RAM
 - 50GB SSD
@@ -105,6 +114,7 @@ curl http://localhost:3000/api/health
 #### 1. 环境准备
 
 **安装 Node.js**：
+
 ```bash
 # 使用 nvm 管理 Node.js 版本
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
@@ -113,6 +123,7 @@ nvm use 20
 ```
 
 **安装包管理器 (推荐 Bun)**：
+
 ```bash
 # 安装 Bun (最快)
 curl -fsSL https://bun.sh/install | bash
@@ -149,11 +160,13 @@ npm install
 #### 4. 环境配置
 
 **创建环境配置文件**：
+
 ```bash
 cp .env.production .env
 ```
 
 **生成安全的API密钥**：
+
 ```bash
 # 生成并保存API密钥
 node scripts/generate-api-key.js --save
@@ -169,6 +182,7 @@ node scripts/generate-api-key.js --length 32 --format hex
 打开 `.env` 文件进行配置：
 
 #### 基本配置
+
 ```bash
 # 应用环境
 NODE_ENV=production          # 环境: development/production
@@ -183,6 +197,7 @@ RATE_LIMIT_PER_MINUTE=30    # 每分钟请求限制
 #### AI提供商配置
 
 **百度千帆 (推荐，中文优化)**：
+
 ```bash
 AI_PROVIDER=qianfan
 QIANFAN_ACCESS_KEY=your_access_key      # 千帆访问密钥
@@ -190,21 +205,25 @@ QIANFAN_SECRET_KEY=your_secret_key      # 千帆私密密钥
 ```
 
 获取千帆密钥：
+
 1. 访问 [百度智能云控制台](https://console.bce.baidu.com/)
 2. 开通千帆大模型服务
 3. 创建应用获取 Access Key 和 Secret Key
 
 **Groq (高性能)**：
+
 ```bash
 AI_PROVIDER=groq
 GROQ_API_KEY=your_groq_api_key         # Groq API密钥
 ```
 
 获取Groq密钥：
+
 1. 访问 [Groq Console](https://console.groq.com/)
 2. 注册账号并创建API密钥
 
 **OpenAI (经典选择)**：
+
 ```bash
 AI_PROVIDER=openai
 OPENAI_API_KEY=your_openai_api_key     # OpenAI API密钥
@@ -212,6 +231,7 @@ OPENAI_BASE_URL=https://api.openai.com/v1  # API基础URL
 ```
 
 #### 性能配置
+
 ```bash
 # Worker配置
 DEFAULT_WORKER_COUNT=5      # 默认Worker数量
@@ -224,6 +244,7 @@ GC_ENABLED=true           # 启用垃圾回收优化
 ```
 
 #### 日志配置
+
 ```bash
 # 日志级别
 LOG_LEVEL=info            # 日志级别: error/warn/info/debug
@@ -239,19 +260,20 @@ SECURITY_LOGGING=true     # 启用安全日志
 export const regions: Region[] = [
   {
     name: "赤壁",
-    pinyin: "chibi", 
-    description: "湖北省咸宁市赤壁市，三国赤壁之战古战场所在地"
+    pinyin: "chibi",
+    description: "湖北省咸宁市赤壁市，三国赤壁之战古战场所在地",
   },
   {
     name: "常州",
     pinyin: "changzhou",
-    description: "江苏省常州市"
-  }
+    description: "江苏省常州市",
+  },
   // 更多地区...
 ];
 ```
 
 **添加自定义地区**：
+
 ```typescript
 // 在 regions 数组中添加新地区
 {
@@ -281,10 +303,11 @@ bun run start:next
 #### 2. 界面功能说明
 
 **主页面功能**：
+
 - **地区选择**：选择要生成内容的地区
 - **生成模式**：
   - `questions`: 只生成问题
-  - `answers`: 为现有问题生成答案  
+  - `answers`: 为现有问题生成答案
   - `all`: 生成问题和答案
 - **参数配置**：
   - 生成数量 (1-10000)
@@ -293,12 +316,14 @@ bun run start:next
   - 批次大小 (1-200)
 
 **设置页面**：
+
 - AI提供商配置
 - 性能参数调整
 - 日志级别设置
 - 系统监控
 
 **日志页面**：
+
 - 实时生成日志
 - 错误信息查看
 - 系统状态监控
@@ -323,12 +348,14 @@ bun run start [options]
 #### 参数说明
 
 **必需参数**：
+
 ```bash
 -m, --mode <type>      # 生成模式: questions|answers|all
 -r, --region <name>    # 地区拼音名称
 ```
 
 **可选参数**：
+
 ```bash
 -c, --count <number>         # 总问题数量 (默认: 1000, 最大: 10000)
 -w, --workers <number>       # Worker数量 (默认: 5, 最大: 50)
@@ -340,6 +367,7 @@ bun run start [options]
 ```
 
 **工具命令**：
+
 ```bash
 -h, --help              # 显示帮助信息
 -v, --version          # 显示版本信息
@@ -350,6 +378,7 @@ bun run start [options]
 #### 使用示例
 
 **1. 基础使用**：
+
 ```bash
 # 为赤壁地区生成100个问题
 bun run start -m questions -r chibi -c 100
@@ -362,6 +391,7 @@ bun run start -m all -r chibi -c 500
 ```
 
 **2. 高性能配置**：
+
 ```bash
 # 使用20个Worker并发生成2000个问题
 bun run start -m questions -r chibi -c 2000 -w 20
@@ -371,11 +401,12 @@ bun run start -m questions -r chibi -c 1000 -b 25 -d 2000
 ```
 
 **3. 不同AI提供商**：
+
 ```bash
 # 使用Groq提供商
 bun run start -m questions -r chibi -c 100 -p groq
 
-# 使用OpenAI提供商  
+# 使用OpenAI提供商
 bun run start -m all -r changzhou -c 200 -p openai
 
 # 使用环境变量指定提供商
@@ -383,6 +414,7 @@ AI_PROVIDER=groq bun run start -m questions -r chibi -c 100
 ```
 
 **4. 工具命令**：
+
 ```bash
 # 查看帮助
 bun run start --help
@@ -404,6 +436,7 @@ bun run start --interactive
 ```
 
 系统会引导您完成配置：
+
 ```
 🚀 QA Generator 交互式配置
 
@@ -415,7 +448,7 @@ bun run start --interactive
 
 📍 选择地区:
   1) 赤壁 (chibi)
-  2) 常州 (changzhou) 
+  2) 常州 (changzhou)
 选择 (1-2): 1
 
 🔢 生成数量 (1-10000) [1000]: 500
@@ -444,6 +477,7 @@ bun run start --interactive
 所有API请求需要包含API密钥：
 
 **请求头方式**：
+
 ```bash
 curl -H "X-API-Key: your_api_key" \
      -H "Content-Type: application/json" \
@@ -451,6 +485,7 @@ curl -H "X-API-Key: your_api_key" \
 ```
 
 **Bearer Token方式**：
+
 ```bash
 curl -H "Authorization: Bearer your_api_key" \
      -H "Content-Type: application/json" \
@@ -464,10 +499,11 @@ curl -H "Authorization: Bearer your_api_key" \
 **端点**：`POST /api/generate`
 
 **请求体**：
+
 ```json
 {
   "mode": "questions",
-  "region": "chibi", 
+  "region": "chibi",
   "totalCount": 100,
   "workerCount": 5,
   "maxAttempts": 3,
@@ -478,6 +514,7 @@ curl -H "Authorization: Bearer your_api_key" \
 ```
 
 **响应**：流式响应，事件格式
+
 ```
 data: {"type": "log", "message": "开始生成..."}
 
@@ -489,6 +526,7 @@ data: {"type": "end", "code": 0}
 ```
 
 **cURL示例**：
+
 ```bash
 curl -X POST \
   -H "X-API-Key: your_api_key" \
@@ -509,6 +547,7 @@ curl -X POST \
 **请求体**：无
 
 **响应**：
+
 ```json
 {
   "success": true,
@@ -517,6 +556,7 @@ curl -X POST \
 ```
 
 **cURL示例**：
+
 ```bash
 curl -X POST \
   -H "X-API-Key: your_api_key" \
@@ -528,10 +568,12 @@ curl -X POST \
 **端点**：`GET /api/health`
 
 **查询参数**：
+
 - `metrics=true`: 包含详细系统指标
 - `format=text`: 纯文本格式输出
 
 **响应**：
+
 ```json
 {
   "status": "healthy",
@@ -539,15 +581,16 @@ curl -X POST \
   "version": "0.0.5",
   "uptime": 3600000,
   "services": {
-    "filesystem": {"status": "healthy"},
-    "memory": {"status": "healthy"}, 
-    "environment": {"status": "healthy"},
-    "workers": {"status": "healthy"}
+    "filesystem": { "status": "healthy" },
+    "memory": { "status": "healthy" },
+    "environment": { "status": "healthy" },
+    "workers": { "status": "healthy" }
   }
 }
 ```
 
 **cURL示例**：
+
 ```bash
 # 基础健康检查
 curl http://localhost:3000/api/health
@@ -564,6 +607,7 @@ curl "http://localhost:3000/api/health?format=text"
 **端点**：`POST /api/regions`
 
 **请求体**：
+
 ```json
 {
   "name": "新地区",
@@ -573,6 +617,7 @@ curl "http://localhost:3000/api/health?format=text"
 ```
 
 **响应**：
+
 ```json
 {
   "success": true
@@ -582,6 +627,7 @@ curl "http://localhost:3000/api/health?format=text"
 ### API错误处理
 
 **错误响应格式**：
+
 ```json
 {
   "error": "错误描述",
@@ -591,8 +637,9 @@ curl "http://localhost:3000/api/health?format=text"
 ```
 
 **常见错误代码**：
+
 - `401`: API密钥无效或缺失
-- `429`: 请求频率超限 
+- `429`: 请求频率超限
 - `400`: 请求参数无效
 - `500`: 内部服务器错误
 
@@ -602,6 +649,7 @@ curl "http://localhost:3000/api/health?format=text"
 
 **Q: 安装依赖时报错？**
 A: 确保Node.js版本18+，清理缓存后重新安装：
+
 ```bash
 rm -rf node_modules package-lock.json yarn.lock
 npm cache clean --force
@@ -610,12 +658,14 @@ npm install
 
 **Q: API密钥生成失败？**
 A: 检查Node.js是否支持crypto模块：
+
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 **Q: 端口被占用？**
 A: 更改端口或释放占用：
+
 ```bash
 # 查看端口占用
 lsof -i :3000
@@ -631,6 +681,7 @@ PORT=3001 bun run start
 
 **Q: 千帆API调用失败？**
 A: 检查密钥配置和网络连接：
+
 ```bash
 # 测试网络连接
 curl -I https://aip.baidubce.com
@@ -645,6 +696,7 @@ A: 查看Groq控制台的使用量和限制，考虑升级计划。
 
 **Q: OpenAI API太慢？**
 A: 尝试使用其他提供商或调整并发参数：
+
 ```bash
 # 减少Worker数量
 bun run start -m questions -r chibi -w 2 -c 100
@@ -654,6 +706,7 @@ bun run start -m questions -r chibi -w 2 -c 100
 
 **Q: 内存使用过高？**
 A: 调整内存限制和Worker数量：
+
 ```bash
 # 设置内存限制
 export MAX_MEMORY_MB=1024
@@ -664,6 +717,7 @@ export DEFAULT_WORKER_COUNT=3
 
 **Q: 生成速度太慢？**
 A: 优化并发配置：
+
 ```bash
 # 增加Worker数量
 bun run start -m questions -r chibi -w 10 -c 1000
@@ -674,6 +728,7 @@ bun run start -m questions -r chibi -d 500
 
 **Q: 文件权限错误？**
 A: 确保data目录可写：
+
 ```bash
 mkdir -p data logs
 chmod 755 data logs
@@ -683,6 +738,7 @@ chmod 755 data logs
 
 **Q: 生成的内容质量不高？**
 A: 尝试不同的AI提供商和参数：
+
 ```bash
 # 使用千帆(中文优化)
 AI_PROVIDER=qianfan bun run start -m questions -r chibi
@@ -693,12 +749,14 @@ bun run start -m questions -r chibi -a 5
 
 **Q: 生成内容重复？**
 A: 系统会自动去重，如果仍有重复：
+
 1. 检查相似度算法配置
 2. 增加生成批次间隔
 3. 使用不同的AI提供商
 
 **Q: 无法生成特定地区内容？**
 A: 检查地区配置：
+
 ```bash
 # 查看可用地区
 bun run start --list
@@ -712,6 +770,7 @@ grep -r "your_region" config/config.ts
 ### 批量地区处理
 
 **创建批量脚本**：
+
 ```bash
 #!/bin/bash
 # batch-generate.sh
@@ -727,6 +786,7 @@ done
 ### 定制化提示词
 
 **修改提示词模板**：
+
 ```typescript
 // prompts/base.ts
 export const questionPrompt = `
@@ -746,6 +806,7 @@ export const questionPrompt = `
 ### 数据分析
 
 **分析生成结果**：
+
 ```bash
 # 统计问题数量
 find data -name "*_q_results.json" -exec jq '. | length' {} \;
@@ -757,21 +818,26 @@ jq -r '.[].question | length' data/chibi_q_results.json | sort -n | uniq -c
 ### 集成外部系统
 
 **通过API集成**：
+
 ```javascript
 // 示例：Node.js集成
-const axios = require('axios');
+const axios = require("axios");
 
 async function generateQuestions(region, count) {
-  const response = await axios.post('http://localhost:3000/api/generate', {
-    mode: 'questions',
-    region: region,
-    totalCount: count
-  }, {
-    headers: {
-      'X-API-Key': 'your_api_key'
-    }
-  });
-  
+  const response = await axios.post(
+    "http://localhost:3000/api/generate",
+    {
+      mode: "questions",
+      region: region,
+      totalCount: count,
+    },
+    {
+      headers: {
+        "X-API-Key": "your_api_key",
+      },
+    },
+  );
+
   return response.data;
 }
 ```
@@ -779,6 +845,7 @@ async function generateQuestions(region, count) {
 ### 自动化部署
 
 **使用PM2进程管理**：
+
 ```bash
 # 安装PM2
 npm install -g pm2
@@ -809,6 +876,7 @@ pm2 startup
 ```
 
 **Docker部署**：
+
 ```bash
 # 构建镜像
 docker build -t qa-generator .
@@ -831,29 +899,31 @@ docker-compose up -d
 ### 监控和告警
 
 **Prometheus监控**：
+
 ```yaml
 # prometheus.yml
 scrape_configs:
-  - job_name: 'qa-generator'
+  - job_name: "qa-generator"
     static_configs:
-      - targets: ['localhost:3000']
-    metrics_path: '/api/health'
+      - targets: ["localhost:3000"]
+    metrics_path: "/api/health"
 ```
 
 **告警配置**：
+
 ```javascript
 // 健康检查脚本
-const axios = require('axios');
+const axios = require("axios");
 
 setInterval(async () => {
   try {
-    const health = await axios.get('http://localhost:3000/api/health');
-    if (health.data.status !== 'healthy') {
+    const health = await axios.get("http://localhost:3000/api/health");
+    if (health.data.status !== "healthy") {
       // 发送告警
-      console.error('系统状态异常:', health.data);
+      console.error("系统状态异常:", health.data);
     }
   } catch (error) {
-    console.error('健康检查失败:', error.message);
+    console.error("健康检查失败:", error.message);
   }
 }, 60000); // 每分钟检查一次
 ```
@@ -863,6 +933,7 @@ setInterval(async () => {
 ### 日志分析
 
 **查看应用日志**：
+
 ```bash
 # 实时查看日志
 tail -f logs/app.log
@@ -875,6 +946,7 @@ grep "POST /api/generate" logs/access.log | wc -l
 ```
 
 **日志级别调整**：
+
 ```bash
 # 临时调整为debug级别
 LOG_LEVEL=debug bun run start
@@ -886,6 +958,7 @@ echo "LOG_LEVEL=debug" >> .env
 ### 性能调优
 
 **内存优化**：
+
 ```bash
 # 启用垃圾回收
 node --expose-gc app.js
@@ -895,6 +968,7 @@ node --max-old-space-size=4096 app.js
 ```
 
 **并发优化**：
+
 ```bash
 # 根据CPU核心数调整Worker
 WORKERS=$(nproc)
@@ -904,6 +978,7 @@ bun run start -m questions -r chibi -w $WORKERS
 ### 备份和恢复
 
 **自动备份**：
+
 ```bash
 #!/bin/bash
 # backup.sh
@@ -913,6 +988,7 @@ echo "备份完成: backup_${DATE}.tar.gz"
 ```
 
 **恢复数据**：
+
 ```bash
 # 恢复备份
 tar -xzf backup_20240101_120000.tar.gz
@@ -925,6 +1001,7 @@ echo "数据验证完成"
 ### 系统维护
 
 **定期清理**：
+
 ```bash
 # 清理旧日志
 find logs -name "*.log" -mtime +7 -delete
@@ -937,6 +1014,7 @@ df -h
 ```
 
 **更新系统**：
+
 ```bash
 # 拉取最新代码
 git pull origin main
@@ -954,18 +1032,22 @@ bun run build
 ## 📞 获取帮助
 
 ### 文档资源
+
 - **GitHub仓库**: https://github.com/FradSer/qa-generator
 - **API文档**: http://localhost:3000/api/docs
 - **部署指南**: [DEPLOYMENT.md](DEPLOYMENT.md)
 - **生产检查清单**: [PRODUCTION-CHECKLIST.md](PRODUCTION-CHECKLIST.md)
 
 ### 社区支持
+
 - **GitHub Issues**: 报告Bug和功能请求
 - **讨论区**: GitHub Discussions
 - **Twitter**: @FradSer
 
 ### 商业支持
+
 如需商业支持、定制开发或培训服务，请联系：
+
 - **邮箱**: fradser@gmail.com
 - **专业服务**: 企业级部署、性能优化、功能定制
 

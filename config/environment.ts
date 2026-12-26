@@ -1,7 +1,7 @@
-import type { Result } from '../types/result';
-import { Ok, Err } from '../types/result';
-import { SecureLogger } from '../utils/secure-logger';
-import { InputValidator } from '../utils/input-validation';
+import type { Result } from "../types/result";
+import { Ok, Err } from "../types/result";
+import { SecureLogger } from "../utils/secure-logger";
+import { InputValidator } from "../utils/input-validation";
 
 /**
  * Environment configuration interface
@@ -48,23 +48,27 @@ export class Environment {
     }
 
     try {
-      const aiProvider = process.env.AI_PROVIDER?.toLowerCase() || 'qianfan';
-      
+      const aiProvider = process.env.AI_PROVIDER?.toLowerCase() || "qianfan";
+
       // Security validation for provider name
       if (!InputValidator.isValidAlphanumeric(aiProvider)) {
-        SecureLogger.security('Invalid AI provider attempt', {
-          action: 'environment_load',
+        SecureLogger.security("Invalid AI provider attempt", {
+          action: "environment_load",
           success: false,
-          error: 'Invalid provider format',
-          metadata: { attempted_provider: aiProvider }
+          error: "Invalid provider format",
+          metadata: { attempted_provider: aiProvider },
         });
         return Err(new Error(`Invalid AI_PROVIDER format: ${aiProvider}`));
       }
-      
+
       // Validate AI provider
-      const validProviders = ['qianfan', 'groq', 'openai'];
+      const validProviders = ["qianfan", "groq", "openai"];
       if (!validProviders.includes(aiProvider)) {
-        return Err(new Error(`Invalid AI_PROVIDER: ${aiProvider}. Must be one of: ${validProviders.join(', ')}`));
+        return Err(
+          new Error(
+            `Invalid AI_PROVIDER: ${aiProvider}. Must be one of: ${validProviders.join(", ")}`,
+          ),
+        );
       }
 
       // Load provider-specific configuration
@@ -73,62 +77,77 @@ export class Environment {
       let openaiConfig = null;
 
       // QianFan configuration with security validation
-      if (aiProvider === 'qianfan') {
+      if (aiProvider === "qianfan") {
         const accessKey = process.env.QIANFAN_ACCESS_KEY;
         const secretKey = process.env.QIANFAN_SECRET_KEY;
 
         if (!accessKey || !secretKey) {
-          return Err(new Error('QianFan configuration incomplete. QIANFAN_ACCESS_KEY and QIANFAN_SECRET_KEY are required.'));
+          return Err(
+            new Error(
+              "QianFan configuration incomplete. QIANFAN_ACCESS_KEY and QIANFAN_SECRET_KEY are required.",
+            ),
+          );
         }
 
         // Validate API key formats (basic security check)
-        if (!InputValidator.isValidAPIKey(accessKey) || !InputValidator.isValidAPIKey(secretKey)) {
-          SecureLogger.security('Invalid QianFan API key format', {
-            action: 'qianfan_config_validation',
+        if (
+          !InputValidator.isValidAPIKey(accessKey) ||
+          !InputValidator.isValidAPIKey(secretKey)
+        ) {
+          SecureLogger.security("Invalid QianFan API key format", {
+            action: "qianfan_config_validation",
             success: false,
-            error: 'Invalid API key format'
+            error: "Invalid API key format",
           });
-          return Err(new Error('QianFan API keys have invalid format'));
+          return Err(new Error("QianFan API keys have invalid format"));
         }
 
         qianfanConfig = { accessKey, secretKey };
       }
 
       // Groq configuration with security validation
-      if (aiProvider === 'groq') {
+      if (aiProvider === "groq") {
         const apiKey = process.env.GROQ_API_KEY;
 
         if (!apiKey) {
-          return Err(new Error('Groq configuration incomplete. GROQ_API_KEY is required.'));
+          return Err(
+            new Error(
+              "Groq configuration incomplete. GROQ_API_KEY is required.",
+            ),
+          );
         }
 
         if (!InputValidator.isValidAPIKey(apiKey)) {
-          SecureLogger.security('Invalid Groq API key format', {
-            action: 'groq_config_validation',
+          SecureLogger.security("Invalid Groq API key format", {
+            action: "groq_config_validation",
             success: false,
-            error: 'Invalid API key format'
+            error: "Invalid API key format",
           });
-          return Err(new Error('Groq API key has invalid format'));
+          return Err(new Error("Groq API key has invalid format"));
         }
 
         groqConfig = { apiKey };
       }
 
       // OpenAI configuration with security validation
-      if (aiProvider === 'openai') {
+      if (aiProvider === "openai") {
         const apiKey = process.env.OPENAI_API_KEY;
 
         if (!apiKey) {
-          return Err(new Error('OpenAI configuration incomplete. OPENAI_API_KEY is required.'));
+          return Err(
+            new Error(
+              "OpenAI configuration incomplete. OPENAI_API_KEY is required.",
+            ),
+          );
         }
 
         if (!InputValidator.isValidAPIKey(apiKey)) {
-          SecureLogger.security('Invalid OpenAI API key format', {
-            action: 'openai_config_validation',
+          SecureLogger.security("Invalid OpenAI API key format", {
+            action: "openai_config_validation",
             success: false,
-            error: 'Invalid API key format'
+            error: "Invalid API key format",
           });
-          return Err(new Error('OpenAI API key has invalid format'));
+          return Err(new Error("OpenAI API key has invalid format"));
         }
 
         openaiConfig = { apiKey };
@@ -138,19 +157,19 @@ export class Environment {
         aiProvider,
         qianfan: qianfanConfig,
         groq: groqConfig,
-        openai: openaiConfig
+        openai: openaiConfig,
       };
 
       // Log successful configuration (without sensitive data)
-      SecureLogger.security('Environment configuration loaded', {
-        action: 'environment_config_loaded',
+      SecureLogger.security("Environment configuration loaded", {
+        action: "environment_config_loaded",
         success: true,
-        metadata: { 
+        metadata: {
           provider: aiProvider,
           qianfan_configured: qianfanConfig !== null,
           groq_configured: groqConfig !== null,
-          openai_configured: openaiConfig !== null
-        }
+          openai_configured: openaiConfig !== null,
+        },
       });
 
       return Ok(this.config);
@@ -176,11 +195,11 @@ export class Environment {
     const targetProvider = provider || config.aiProvider;
 
     switch (targetProvider) {
-      case 'qianfan':
+      case "qianfan":
         return config.qianfan !== null;
-      case 'groq':
+      case "groq":
         return config.groq !== null;
-      case 'openai':
+      case "openai":
         return config.openai !== null;
       default:
         return false;
@@ -194,11 +213,11 @@ export class Environment {
     if (!this.config) return null;
 
     switch (provider) {
-      case 'qianfan':
+      case "qianfan":
         return this.config.qianfan;
-      case 'groq':
+      case "groq":
         return this.config.groq;
-      case 'openai':
+      case "openai":
         return this.config.openai;
       default:
         return null;
@@ -244,7 +263,7 @@ OpenAI Provider Setup:
 Example:
 export OPENAI_API_KEY=your_api_key
 export AI_PROVIDER=openai
-      `
+      `,
     };
 
     return instructions[provider] || `Unknown provider: ${provider}`;

@@ -1,12 +1,12 @@
-import { HeroUIProvider } from '@heroui/react';
+import { HeroUIProvider } from "@heroui/react";
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
-import 'remixicon/fonts/remixicon.css';
+import "remixicon/fonts/remixicon.css";
 import "./globals.css";
 
-const outfit = Outfit({ 
+const outfit = Outfit({
   subsets: ["latin"],
-  variable: '--font-outfit',
+  variable: "--font-outfit",
 });
 
 export const metadata: Metadata = {
@@ -23,11 +23,9 @@ export default function RootLayout({
     <html lang="en" className="h-full">
       <body className={`${outfit.variable}`}>
         <HeroUIProvider>
-          <main className="light">
-          {children}
-          </main>
+          <main className="light">{children}</main>
         </HeroUIProvider>
       </body>
     </html>
   );
-} 
+}

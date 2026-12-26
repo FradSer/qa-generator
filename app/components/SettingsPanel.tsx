@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Button,
@@ -10,14 +10,14 @@ import {
   Radio,
   RadioGroup,
   Select,
-  SelectItem
-} from '@heroui/react';
-import { Dispatch, SetStateAction } from 'react';
-import { regions } from '../../config/config';
+  SelectItem,
+} from "@heroui/react";
+import { Dispatch, SetStateAction } from "react";
+import { regions } from "../../config/config";
 
 // Type from parent component
 type GenerationOptions = {
-  mode: 'questions' | 'answers' | 'all';
+  mode: "questions" | "answers" | "all";
   region: string;
   totalCount: number;
   workerCount: number;
@@ -46,7 +46,7 @@ export function SettingsPanel({
   isRunning,
   handleSubmit,
   handleStop,
-  onAddRegionClick
+  onAddRegionClick,
 }: SettingsPanelProps) {
   return (
     <div className="w-full lg:w-[480px] animate-in slide-in-from-left-5 duration-700 ease-out">
@@ -59,17 +59,26 @@ export function SettingsPanel({
         </CardHeader>
         <CardBody className="relative h-[calc(100vh-180px)]">
           <div className="absolute inset-0 overflow-y-auto scrollbar-none">
-            <form id="settings-form" onSubmit={handleSubmit} className="flex flex-col min-h-full p-6">
+            <form
+              id="settings-form"
+              onSubmit={handleSubmit}
+              className="flex flex-col min-h-full p-6"
+            >
               <div className="flex-1 space-y-6 pb-[100px]">
                 {/* Generation Mode */}
                 <div className="space-y-3">
-                  <span id="generation-mode-label" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <span
+                    id="generation-mode-label"
+                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  >
                     Generation Mode
                   </span>
                   <RadioGroup
                     aria-labelledby="generation-mode-label"
                     value={options.mode}
-                    onValueChange={(value) => setOptions({ ...options, mode: value as any })}
+                    onValueChange={(value) =>
+                      setOptions({ ...options, mode: value as any })
+                    }
                     className="flex flex-col gap-3"
                   >
                     <div className="grid grid-cols-1 gap-3">
@@ -79,8 +88,12 @@ export function SettingsPanel({
                             <i className="ri-questionnaire-line text-lg text-slate-400 group-data-[selected=true]:text-blue-500"></i>
                           </div>
                           <div className="flex-1">
-                            <div className="font-medium text-slate-700 group-data-[selected=true]:text-blue-600">Questions Only</div>
-                            <div className="text-sm text-slate-500 group-data-[selected=true]:text-blue-500/80">Generate only questions without answers</div>
+                            <div className="font-medium text-slate-700 group-data-[selected=true]:text-blue-600">
+                              Questions Only
+                            </div>
+                            <div className="text-sm text-slate-500 group-data-[selected=true]:text-blue-500/80">
+                              Generate only questions without answers
+                            </div>
                           </div>
                         </div>
                       </Radio>
@@ -90,8 +103,12 @@ export function SettingsPanel({
                             <i className="ri-chat-check-line text-lg text-slate-400 group-data-[selected=true]:text-blue-500"></i>
                           </div>
                           <div className="flex-1">
-                            <div className="font-medium text-slate-700 group-data-[selected=true]:text-blue-600">Answers Only</div>
-                            <div className="text-sm text-slate-500 group-data-[selected=true]:text-blue-500/80">Generate only answers for existing questions</div>
+                            <div className="font-medium text-slate-700 group-data-[selected=true]:text-blue-600">
+                              Answers Only
+                            </div>
+                            <div className="text-sm text-slate-500 group-data-[selected=true]:text-blue-500/80">
+                              Generate only answers for existing questions
+                            </div>
                           </div>
                         </div>
                       </Radio>
@@ -101,8 +118,12 @@ export function SettingsPanel({
                             <i className="ri-chat-poll-line text-lg text-slate-400 group-data-[selected=true]:text-blue-500"></i>
                           </div>
                           <div className="flex-1">
-                            <div className="font-medium text-slate-700 group-data-[selected=true]:text-blue-600">Questions & Answers</div>
-                            <div className="text-sm text-slate-500 group-data-[selected=true]:text-blue-500/80">Generate both questions and answers</div>
+                            <div className="font-medium text-slate-700 group-data-[selected=true]:text-blue-600">
+                              Questions & Answers
+                            </div>
+                            <div className="text-sm text-slate-500 group-data-[selected=true]:text-blue-500/80">
+                              Generate both questions and answers
+                            </div>
                           </div>
                         </div>
                       </Radio>
@@ -115,7 +136,10 @@ export function SettingsPanel({
                 {/* Region Selection */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span id="region-label" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                    <span
+                      id="region-label"
+                      className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    >
                       Region
                     </span>
                     <Button
@@ -133,11 +157,13 @@ export function SettingsPanel({
                     aria-labelledby="region-label"
                     value={options.region}
                     onChange={(e) => {
-                      const selectedRegion = regions.find(r => r.name === e.target.value);
+                      const selectedRegion = regions.find(
+                        (r) => r.name === e.target.value,
+                      );
                       if (selectedRegion) {
-                        setOptions({ 
-                          ...options, 
-                          region: `${selectedRegion.pinyin}` 
+                        setOptions({
+                          ...options,
+                          region: `${selectedRegion.pinyin}`,
                         });
                       }
                     }}
@@ -148,16 +174,20 @@ export function SettingsPanel({
                     placeholder="Select a region"
                   >
                     {regions.map((region) => (
-                      <SelectItem 
-                        key={region.name} 
+                      <SelectItem
+                        key={region.name}
                         textValue={region.name}
                         className="group"
                       >
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center gap-2">
                             <i className="ri-map-pin-2-line text-slate-400 group-data-[selected=true]:text-blue-500 leading-tight"></i>
-                            <span className="font-medium text-slate-700 group-data-[selected=true]:text-blue-600 leading-normal">{region.name}</span>
-                            <span className="text-sm text-slate-500 leading-normal">({region.pinyin})</span>
+                            <span className="font-medium text-slate-700 group-data-[selected=true]:text-blue-600 leading-normal">
+                              {region.name}
+                            </span>
+                            <span className="text-sm text-slate-500 leading-normal">
+                              ({region.pinyin})
+                            </span>
                           </div>
                           {region.description && (
                             <div className="text-sm text-slate-500 group-data-[selected=true]:text-blue-500/80 pl-6 leading-tight">
@@ -182,7 +212,12 @@ export function SettingsPanel({
                       type="number"
                       label="Total Count"
                       value={options.totalCount.toString()}
-                      onChange={(e) => setOptions({ ...options, totalCount: parseInt(e.target.value) })}
+                      onChange={(e) =>
+                        setOptions({
+                          ...options,
+                          totalCount: parseInt(e.target.value),
+                        })
+                      }
                       min={1}
                       className="w-full"
                       startContent={
@@ -193,7 +228,12 @@ export function SettingsPanel({
                       type="number"
                       label="Worker Count"
                       value={options.workerCount.toString()}
-                      onChange={(e) => setOptions({ ...options, workerCount: parseInt(e.target.value) })}
+                      onChange={(e) =>
+                        setOptions({
+                          ...options,
+                          workerCount: parseInt(e.target.value),
+                        })
+                      }
                       min={1}
                       className="w-full"
                       startContent={
@@ -204,7 +244,12 @@ export function SettingsPanel({
                       type="number"
                       label="Max Q/Worker"
                       value={options.maxQPerWorker.toString()}
-                      onChange={(e) => setOptions({ ...options, maxQPerWorker: parseInt(e.target.value) })}
+                      onChange={(e) =>
+                        setOptions({
+                          ...options,
+                          maxQPerWorker: parseInt(e.target.value),
+                        })
+                      }
                       min={1}
                       className="w-full"
                       startContent={
@@ -215,7 +260,12 @@ export function SettingsPanel({
                       type="number"
                       label="Max Attempts"
                       value={options.maxAttempts.toString()}
-                      onChange={(e) => setOptions({ ...options, maxAttempts: parseInt(e.target.value) })}
+                      onChange={(e) =>
+                        setOptions({
+                          ...options,
+                          maxAttempts: parseInt(e.target.value),
+                        })
+                      }
                       min={1}
                       className="w-full"
                       startContent={
@@ -226,7 +276,12 @@ export function SettingsPanel({
                       type="number"
                       label="Batch Size"
                       value={options.batchSize.toString()}
-                      onChange={(e) => setOptions({ ...options, batchSize: parseInt(e.target.value) })}
+                      onChange={(e) =>
+                        setOptions({
+                          ...options,
+                          batchSize: parseInt(e.target.value),
+                        })
+                      }
                       min={1}
                       className="w-full"
                       startContent={
@@ -237,7 +292,12 @@ export function SettingsPanel({
                       type="number"
                       label="Delay (ms)"
                       value={options.delay.toString()}
-                      onChange={(e) => setOptions({ ...options, delay: parseInt(e.target.value) })}
+                      onChange={(e) =>
+                        setOptions({
+                          ...options,
+                          delay: parseInt(e.target.value),
+                        })
+                      }
                       min={0}
                       className="w-full"
                       startContent={
@@ -257,9 +317,9 @@ export function SettingsPanel({
               onPress={isRunning ? handleStop : undefined}
               color={isRunning ? "danger" : "primary"}
               className={`w-full font-medium shadow-md transition-all duration-300 ease-out rounded-xl py-6 ${
-                isRunning 
-                ? 'animate-pulse bg-gradient-to-r from-red-500 to-red-600 hover:shadow-lg hover:shadow-red-200/50' 
-                : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:shadow-lg hover:shadow-blue-200/50 hover:translate-y-[-2px] active:translate-y-[1px]'
+                isRunning
+                  ? "animate-pulse bg-gradient-to-r from-red-500 to-red-600 hover:shadow-lg hover:shadow-red-200/50"
+                  : "bg-gradient-to-r from-blue-500 to-blue-600 hover:shadow-lg hover:shadow-blue-200/50 hover:translate-y-[-2px] active:translate-y-[1px]"
               }`}
               size="lg"
               variant="solid"
@@ -283,4 +343,4 @@ export function SettingsPanel({
       </Card>
     </div>
   );
-} 
+}

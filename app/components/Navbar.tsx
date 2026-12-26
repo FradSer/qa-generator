@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Badge,
@@ -6,8 +6,8 @@ import {
   NavbarBrand,
   NavbarContent,
   Select,
-  SelectItem
-} from '@heroui/react';
+  SelectItem,
+} from "@heroui/react";
 
 export type Provider = {
   id: string;
@@ -25,12 +25,12 @@ type NavbarProps = {
 /**
  * Application navbar component that displays title, running status and provider selection
  */
-export function NavbarComponent({ 
-  title, 
-  isRunning, 
+export function NavbarComponent({
+  title,
+  isRunning,
   providers,
   selectedProvider,
-  onProviderChange 
+  onProviderChange,
 }: NavbarProps) {
   return (
     <Navbar
@@ -56,17 +56,21 @@ export function NavbarComponent({
             <div className="flex items-center gap-1.5 px-0.5">
               <div className={`relative w-1.5 h-1.5`}>
                 {/* Static dot */}
-                <div className={`absolute inset-0 rounded-full ${
-                  isRunning ? 'bg-green-600' : 'bg-slate-600'
-                }`}></div>
+                <div
+                  className={`absolute inset-0 rounded-full ${
+                    isRunning ? "bg-green-600" : "bg-slate-600"
+                  }`}
+                ></div>
                 {/* Animated ping effect */}
-                <div className={`absolute inset-0 rounded-full ${
-                  isRunning 
-                    ? 'bg-green-500/50 animate-ping' 
-                    : 'bg-gray-500/50 animate-pulse'
-                }`}></div>
+                <div
+                  className={`absolute inset-0 rounded-full ${
+                    isRunning
+                      ? "bg-green-500/50 animate-ping"
+                      : "bg-gray-500/50 animate-pulse"
+                  }`}
+                ></div>
               </div>
-              <span className="text-sm">{isRunning ? 'Running' : 'Idle'}</span>
+              <span className="text-sm">{isRunning ? "Running" : "Idle"}</span>
             </div>
           </Badge>
         </NavbarBrand>
@@ -85,13 +89,11 @@ export function NavbarComponent({
             variant="bordered"
           >
             {providers.map((provider) => (
-              <SelectItem key={provider.id}>
-                {provider.name}
-              </SelectItem>
+              <SelectItem key={provider.id}>{provider.name}</SelectItem>
             ))}
           </Select>
         </div>
       </NavbarContent>
     </Navbar>
   );
-} 
+}

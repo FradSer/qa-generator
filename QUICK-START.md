@@ -26,6 +26,7 @@ node scripts/generate-api-key.js --save
 编辑 `.env` 文件，配置至少一个AI提供商：
 
 **选项1: 百度千帆 (推荐中文)**
+
 ```bash
 AI_PROVIDER=qianfan
 QIANFAN_ACCESS_KEY=你的千帆访问密钥
@@ -33,12 +34,14 @@ QIANFAN_SECRET_KEY=你的千帆私密密钥
 ```
 
 **选项2: Groq (高性能)**
+
 ```bash
-AI_PROVIDER=groq  
+AI_PROVIDER=groq
 GROQ_API_KEY=你的groq密钥
 ```
 
 **选项3: OpenAI (经典)**
+
 ```bash
 AI_PROVIDER=openai
 OPENAI_API_KEY=你的openai密钥
@@ -67,16 +70,18 @@ npm run start -- -m questions -r chibi -c 100
 ## ⌨️ 命令行使用 (高效)
 
 ### 基本语法
+
 ```bash
 npm run start -- -m <模式> -r <地区> -c <数量>
 ```
 
 ### 常用命令
+
 ```bash
 # 生成100个问题
 npm run start -- -m questions -r chibi -c 100
 
-# 为现有问题生成答案  
+# 为现有问题生成答案
 npm run start -- -m answers -r chibi
 
 # 完整流程：问题+答案
@@ -98,16 +103,19 @@ npm run start -- --interactive
 ## 📁 输出文件位置
 
 生成的文件保存在 `data/` 目录：
+
 - `地区名_q_results.json` - 问题文件
 - `地区名_qa_results.json` - 问答文件
 
 示例：
+
 - `data/chibi_q_results.json` - 赤壁地区问题
 - `data/chibi_qa_results.json` - 赤壁地区问答
 
 ## 🔧 常用配置
 
 ### 性能优化
+
 ```bash
 # 使用多个Worker加速 (根据CPU核心数调整)
 npm run start -- -m questions -r chibi -c 500 -w 10
@@ -116,7 +124,8 @@ npm run start -- -m questions -r chibi -c 500 -w 10
 npm run start -- -m questions -r chibi -c 1000 -b 100
 ```
 
-### 质量控制  
+### 质量控制
+
 ```bash
 # 增加重试次数提高成功率
 npm run start -- -m questions -r chibi -c 100 -a 5
@@ -128,6 +137,7 @@ npm run start -- -m questions -r chibi -c 100 -d 2000
 ## ❓ 常见问题快速解决
 
 **Q: 启动失败？**
+
 ```bash
 # 检查Node.js版本 (需要18+)
 node --version
@@ -137,7 +147,8 @@ rm -rf node_modules
 npm install
 ```
 
-**Q: API调用失败？**  
+**Q: API调用失败？**
+
 ```bash
 # 检查网络连接
 ping baidu.com
@@ -147,6 +158,7 @@ echo $QIANFAN_ACCESS_KEY
 ```
 
 **Q: 生成内容为空？**
+
 ```bash
 # 检查地区名称是否正确
 npm run start -- --list
@@ -156,33 +168,38 @@ AI_PROVIDER=groq npm run start -- -m questions -r chibi -c 10
 ```
 
 **Q: 内存不足？**
+
 ```bash
 # 减少Worker数量
 npm run start -- -m questions -r chibi -w 2
 
-# 减少批次大小  
+# 减少批次大小
 npm run start -- -m questions -r chibi -b 25
 ```
 
 ## 🔗 获取AI提供商密钥
 
 ### 百度千帆 (推荐中文)
+
 1. 访问 [百度智能云控制台](https://console.bce.baidu.com/)
 2. 开通 "千帆大模型平台"
 3. 创建应用获取 Access Key 和 Secret Key
 
-### Groq (高性能)  
+### Groq (高性能)
+
 1. 访问 [Groq Console](https://console.groq.com/)
 2. 注册并创建API Key
 
 ### OpenAI (经典)
+
 1. 访问 [OpenAI Platform](https://platform.openai.com/)
 2. 创建API Key
 
 ## 📚 进阶学习
 
 完整功能和高级用法请查看：
-- **完整用户指南**: [USER-GUIDE.md](USER-GUIDE.md)  
+
+- **完整用户指南**: [USER-GUIDE.md](USER-GUIDE.md)
 - **部署指南**: [DEPLOYMENT.md](DEPLOYMENT.md)
 - **API文档**: 启动后访问 `/api/health`
 

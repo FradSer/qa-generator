@@ -2,18 +2,18 @@
  * Modern CLI utilities for QA Generator
  */
 
-import { regions, getRegionByPinyin, type Region } from '../config/config';
-import { ValidationError } from './input-validation';
+import { regions, getRegionByPinyin, type Region } from "../config/config";
+import { ValidationError } from "./input-validation";
 
 /**
  * CLI argument configuration
  */
 export interface CLIArguments {
-  mode?: 'questions' | 'answers' | 'all';
+  mode?: "questions" | "answers" | "all";
   region?: string;
   count?: string;
   workers?: string;
-  'max-q-per-worker'?: string;
+  "max-q-per-worker"?: string;
   attempts?: string;
   batch?: string;
   delay?: string;
@@ -28,7 +28,7 @@ export interface CLIArguments {
  * Parsed and validated CLI configuration
  */
 export interface CLIConfig {
-  mode: 'questions' | 'answers' | 'all';
+  mode: "questions" | "answers" | "all";
   region: Region;
   count: number;
   workers: number;
@@ -44,7 +44,7 @@ export interface CLIConfig {
  */
 export class CLIParser {
   private args: string[];
-  
+
   constructor(args: string[] = process.argv.slice(2)) {
     this.args = args;
   }
@@ -54,22 +54,22 @@ export class CLIParser {
    */
   parse(): CLIArguments {
     const parsed: CLIArguments = {};
-    
+
     for (let i = 0; i < this.args.length; i++) {
       const arg = this.args[i];
-      
+
       if (this.handleFlagArgument(arg, parsed)) {
         continue;
       }
-      
+
       const nextArg = this.args[i + 1];
       const keyValueResult = this.handleKeyValueArgument(arg, nextArg, parsed);
-      
+
       if (keyValueResult.processed) {
         i++; // Skip the value in next iteration
       }
     }
-    
+
     return parsed;
   }
 
@@ -78,31 +78,31 @@ export class CLIParser {
    */
   private setArgValue(parsed: CLIArguments, key: string, value: string): void {
     switch (key) {
-      case 'mode':
-        parsed.mode = value as 'questions' | 'answers' | 'all';
+      case "mode":
+        parsed.mode = value as "questions" | "answers" | "all";
         break;
-      case 'region':
+      case "region":
         parsed.region = value;
         break;
-      case 'count':
+      case "count":
         parsed.count = value;
         break;
-      case 'workers':
+      case "workers":
         parsed.workers = value;
         break;
-      case 'max-q-per-worker':
-        parsed['max-q-per-worker'] = value;
+      case "max-q-per-worker":
+        parsed["max-q-per-worker"] = value;
         break;
-      case 'attempts':
+      case "attempts":
         parsed.attempts = value;
         break;
-      case 'batch':
+      case "batch":
         parsed.batch = value;
         break;
-      case 'delay':
+      case "delay":
         parsed.delay = value;
         break;
-      case 'provider':
+      case "provider":
         parsed.provider = value;
         break;
       default:
@@ -116,18 +116,22 @@ export class CLIParser {
    */
   private handleFlagArgument(arg: string, parsed: CLIArguments): boolean {
     const flagMappings = {
-      '--help': 'help', '-h': 'help',
-      '--list': 'list', '-l': 'list',
-      '--version': 'version', '-v': 'version',
-      '--interactive': 'interactive', '-i': 'interactive'
+      "--help": "help",
+      "-h": "help",
+      "--list": "list",
+      "-l": "list",
+      "--version": "version",
+      "-v": "version",
+      "--interactive": "interactive",
+      "-i": "interactive",
     };
-    
+
     const flagName = flagMappings[arg as keyof typeof flagMappings];
     if (flagName) {
       (parsed as any)[flagName] = true;
       return true;
     }
-    
+
     return false;
   }
 
@@ -135,53 +139,53 @@ export class CLIParser {
    * Handle key-value arguments
    */
   private handleKeyValueArgument(
-    arg: string, 
-    nextArg: string, 
-    parsed: CLIArguments
-  ): {processed: boolean} {
-    if (arg.startsWith('--')) {
+    arg: string,
+    nextArg: string,
+    parsed: CLIArguments,
+  ): { processed: boolean } {
+    if (arg.startsWith("--")) {
       return this.processLongFlag(arg, nextArg, parsed);
-    } else if (arg.startsWith('-')) {
+    } else if (arg.startsWith("-")) {
       return this.processShortFlag(arg, nextArg, parsed);
     }
-    
-    return {processed: false};
+
+    return { processed: false };
   }
 
   /**
    * Process long flag (--key value)
    */
   private processLongFlag(
-    arg: string, 
-    value: string, 
-    parsed: CLIArguments
-  ): {processed: boolean} {
+    arg: string,
+    value: string,
+    parsed: CLIArguments,
+  ): { processed: boolean } {
     const key = arg.slice(2);
-    
-    if (!value || value.startsWith('--')) {
+
+    if (!value || value.startsWith("--")) {
       throw new ValidationError(`Missing value for argument: --${key}`);
     }
-    
+
     this.setArgValue(parsed, key, value);
-    return {processed: true};
+    return { processed: true };
   }
 
   /**
    * Process short flag (-k value)
    */
   private processShortFlag(
-    arg: string, 
-    value: string, 
-    parsed: CLIArguments
-  ): {processed: boolean} {
+    arg: string,
+    value: string,
+    parsed: CLIArguments,
+  ): { processed: boolean } {
     const key = this.mapShortFlag(arg);
-    
-    if (!value || value.startsWith('-')) {
+
+    if (!value || value.startsWith("-")) {
       throw new ValidationError(`Missing value for argument: ${arg}`);
     }
-    
+
     this.setArgValue(parsed, key, value);
-    return {processed: true};
+    return { processed: true };
   }
 
   /**
@@ -189,16 +193,16 @@ export class CLIParser {
    */
   private mapShortFlag(flag: string): string {
     const mapping: Record<string, string> = {
-      '-m': 'mode',
-      '-r': 'region',
-      '-c': 'count',
-      '-w': 'workers',
-      '-a': 'attempts',
-      '-b': 'batch',
-      '-d': 'delay',
-      '-p': 'provider'
+      "-m": "mode",
+      "-r": "region",
+      "-c": "count",
+      "-w": "workers",
+      "-a": "attempts",
+      "-b": "batch",
+      "-d": "delay",
+      "-p": "provider",
     };
-    
+
     return mapping[flag] || flag.slice(1);
   }
 
@@ -208,43 +212,55 @@ export class CLIParser {
   static validateAndConvert(args: CLIArguments): CLIConfig {
     // Check required arguments
     if (!args.mode) {
-      throw new ValidationError('Missing required argument: --mode (-m)');
+      throw new ValidationError("Missing required argument: --mode (-m)");
     }
-    
+
     if (!args.region) {
-      throw new ValidationError('Missing required argument: --region (-r)');
+      throw new ValidationError("Missing required argument: --region (-r)");
     }
 
     // Validate mode
-    const validModes = ['questions', 'answers', 'all'];
+    const validModes = ["questions", "answers", "all"];
     if (!validModes.includes(args.mode)) {
-      throw new ValidationError(`Invalid mode: ${args.mode}. Valid modes: ${validModes.join(', ')}`);
+      throw new ValidationError(
+        `Invalid mode: ${args.mode}. Valid modes: ${validModes.join(", ")}`,
+      );
     }
 
     // Validate region
     const region = getRegionByPinyin(args.region);
     if (!region) {
-      const availableRegions = regions.map(r => r.pinyin).join(', ');
-      throw new ValidationError(`Invalid region: ${args.region}. Available regions: ${availableRegions}`);
+      const availableRegions = regions.map((r) => r.pinyin).join(", ");
+      throw new ValidationError(
+        `Invalid region: ${args.region}. Available regions: ${availableRegions}`,
+      );
     }
 
     // Parse and validate numeric arguments with defaults
     const config: CLIConfig = {
       mode: args.mode,
       region,
-      count: CLIParser.parseNumber(args.count, 1000, 'count', 1, 10000),
-      workers: CLIParser.parseNumber(args.workers, 5, 'workers', 1, 50),
-      maxQPerWorker: CLIParser.parseNumber(args['max-q-per-worker'], 50, 'max-q-per-worker', 1, 500),
-      attempts: CLIParser.parseNumber(args.attempts, 3, 'attempts', 1, 10),
-      batch: CLIParser.parseNumber(args.batch, 50, 'batch', 1, 200),
-      delay: CLIParser.parseNumber(args.delay, 1000, 'delay', 0, 10000),
-      provider: args.provider || process.env.AI_PROVIDER || 'qianfan'
+      count: CLIParser.parseNumber(args.count, 1000, "count", 1, 10000),
+      workers: CLIParser.parseNumber(args.workers, 5, "workers", 1, 50),
+      maxQPerWorker: CLIParser.parseNumber(
+        args["max-q-per-worker"],
+        50,
+        "max-q-per-worker",
+        1,
+        500,
+      ),
+      attempts: CLIParser.parseNumber(args.attempts, 3, "attempts", 1, 10),
+      batch: CLIParser.parseNumber(args.batch, 50, "batch", 1, 200),
+      delay: CLIParser.parseNumber(args.delay, 1000, "delay", 0, 10000),
+      provider: args.provider || process.env.AI_PROVIDER || "qianfan",
     };
 
     // Validate provider
-    const validProviders = ['qianfan', 'groq', 'openai'];
+    const validProviders = ["qianfan", "groq", "openai"];
     if (!validProviders.includes(config.provider)) {
-      throw new ValidationError(`Invalid provider: ${config.provider}. Valid providers: ${validProviders.join(', ')}`);
+      throw new ValidationError(
+        `Invalid provider: ${config.provider}. Valid providers: ${validProviders.join(", ")}`,
+      );
     }
 
     return config;
@@ -253,18 +269,26 @@ export class CLIParser {
   /**
    * Parse and validate numeric argument
    */
-  private static parseNumber(value: string | undefined, defaultValue: number, name: string, min: number, max: number): number {
+  private static parseNumber(
+    value: string | undefined,
+    defaultValue: number,
+    name: string,
+    min: number,
+    max: number,
+  ): number {
     if (!value) return defaultValue;
-    
+
     const parsed = parseInt(value, 10);
     if (isNaN(parsed)) {
       throw new ValidationError(`Invalid ${name}: ${value}. Must be a number.`);
     }
-    
+
     if (parsed < min || parsed > max) {
-      throw new ValidationError(`Invalid ${name}: ${parsed}. Must be between ${min} and ${max}.`);
+      throw new ValidationError(
+        `Invalid ${name}: ${parsed}. Must be between ${min} and ${max}.`,
+      );
     }
-    
+
     return parsed;
   }
 }
@@ -276,32 +300,38 @@ export class CLIPrompts {
   /**
    * Prompt for missing mode
    */
-  static async promptForMode(): Promise<'questions' | 'answers' | 'all'> {
-    console.log('\n📝 Select operation mode:');
-    console.log('  1) questions  - Generate questions only');
-    console.log('  2) answers    - Generate answers for existing questions');
-    console.log('  3) all        - Generate both questions and answers');
-    
+  static async promptForMode(): Promise<"questions" | "answers" | "all"> {
+    console.log("\n📝 Select operation mode:");
+    console.log("  1) questions  - Generate questions only");
+    console.log("  2) answers    - Generate answers for existing questions");
+    console.log("  3) all        - Generate both questions and answers");
+
     return new Promise((resolve) => {
       if (!process.stdin.isTTY) {
         console.log('⚠️ Non-interactive environment. Defaulting to "all".');
-        resolve('all');
+        resolve("all");
         return;
       }
 
       process.stdin.setRawMode(false);
       process.stdin.resume();
-      process.stdout.write('\nEnter your choice (1-3): ');
-      
-      process.stdin.once('data', (data) => {
+      process.stdout.write("\nEnter your choice (1-3): ");
+
+      process.stdin.once("data", (data) => {
         const choice = data.toString().trim();
         switch (choice) {
-          case '1': resolve('questions'); break;
-          case '2': resolve('answers'); break;
-          case '3': resolve('all'); break;
+          case "1":
+            resolve("questions");
+            break;
+          case "2":
+            resolve("answers");
+            break;
+          case "3":
+            resolve("all");
+            break;
           default:
             console.log('❌ Invalid choice. Defaulting to "all".');
-            resolve('all');
+            resolve("all");
         }
         process.stdin.pause();
       });
@@ -312,19 +342,23 @@ export class CLIPrompts {
    * Prompt for missing region
    */
   static async promptForRegion(): Promise<Region> {
-    console.log('\n🏘️ Available regions:');
+    console.log("\n🏘️ Available regions:");
     regions.forEach((region, index) => {
-      console.log(`  ${index + 1}) ${region.pinyin.padEnd(12)} - ${region.name} (${region.description})`);
+      console.log(
+        `  ${index + 1}) ${region.pinyin.padEnd(12)} - ${region.name} (${region.description})`,
+      );
     });
-    
+
     return new Promise((resolve) => {
       process.stdout.write(`\nEnter region number (1-${regions.length}): `);
-      process.stdin.once('data', (data) => {
+      process.stdin.once("data", (data) => {
         const choice = parseInt(data.toString().trim(), 10);
         if (choice >= 1 && choice <= regions.length) {
           resolve(regions[choice - 1]);
         } else {
-          console.log(`❌ Invalid choice. Defaulting to "${regions[0].pinyin}".`);
+          console.log(
+            `❌ Invalid choice. Defaulting to "${regions[0].pinyin}".`,
+          );
           resolve(regions[0]);
         }
       });
@@ -336,17 +370,19 @@ export class CLIPrompts {
    */
   static async promptForCount(): Promise<number> {
     return new Promise((resolve) => {
-      process.stdout.write('\n📊 Number of questions to generate (default: 1000): ');
-      process.stdin.once('data', (data) => {
+      process.stdout.write(
+        "\n📊 Number of questions to generate (default: 1000): ",
+      );
+      process.stdin.once("data", (data) => {
         const input = data.toString().trim();
         if (!input) {
           resolve(1000);
           return;
         }
-        
+
         const count = parseInt(input, 10);
         if (isNaN(count) || count < 1 || count > 10000) {
-          console.log('❌ Invalid count. Using default: 1000');
+          console.log("❌ Invalid count. Using default: 1000");
           resolve(1000);
         } else {
           resolve(count);
@@ -369,27 +405,27 @@ export class CLIDisplay {
       this.getUsageSection(),
       this.getArgumentsSection(),
       this.getExamplesSection(),
-      this.getEnvironmentSection()
+      this.getEnvironmentSection(),
     ];
-    
-    console.log(sections.join('\n'));
+
+    console.log(sections.join("\n"));
   }
 
   /**
    * Show available regions
    */
   static showRegions(): void {
-    console.log('\n🏘️ Available Regions:\n');
-    
-    const maxPinyinLength = Math.max(...regions.map(r => r.pinyin.length));
-    const maxNameLength = Math.max(...regions.map(r => r.name.length));
-    
-    regions.forEach(region => {
+    console.log("\n🏘️ Available Regions:\n");
+
+    const maxPinyinLength = Math.max(...regions.map((r) => r.pinyin.length));
+    const maxNameLength = Math.max(...regions.map((r) => r.name.length));
+
+    regions.forEach((region) => {
       const pinyin = region.pinyin.padEnd(maxPinyinLength);
       const name = region.name.padEnd(maxNameLength);
       console.log(`  ${pinyin}  ${name}  ${region.description}`);
     });
-    
+
     console.log(`\nUsage: bun run start --region <pinyin_name>\n`);
   }
 
@@ -399,11 +435,11 @@ export class CLIDisplay {
   static showVersion(): void {
     // Read version from package.json
     try {
-      const packageJson = require('../package.json');
+      const packageJson = require("../package.json");
       console.log(`🤖 QA Generator v${packageJson.version}`);
       console.log(`Built with Bun and TypeScript\n`);
     } catch {
-      console.log('🤖 QA Generator - Version information not available\n');
+      console.log("🤖 QA Generator - Version information not available\n");
     }
   }
 
@@ -411,7 +447,7 @@ export class CLIDisplay {
    * Get help header section
    */
   private static getHelpHeader(): string {
-    return '\n🤖 QA Generator - AI-powered Question and Answer Generation Tool';
+    return "\n🤖 QA Generator - AI-powered Question and Answer Generation Tool";
   }
 
   /**
@@ -484,20 +520,20 @@ For provider-specific setup, check the README or provider documentation.
    * Show configuration summary
    */
   static showConfig(config: CLIConfig): void {
-    console.log('📋 Configuration Summary:');
+    console.log("📋 Configuration Summary:");
     console.log(`  Mode: ${config.mode}`);
     console.log(`  Region: ${config.region.name} (${config.region.pinyin})`);
     console.log(`  Provider: ${config.provider}`);
-    
-    if (config.mode === 'questions' || config.mode === 'all') {
+
+    if (config.mode === "questions" || config.mode === "all") {
       console.log(`  Questions to generate: ${config.count.toLocaleString()}`);
       console.log(`  Max questions per worker: ${config.maxQPerWorker}`);
     }
-    
+
     console.log(`  Workers: ${config.workers}`);
     console.log(`  Batch size: ${config.batch}`);
     console.log(`  Delay between batches: ${config.delay}ms`);
     console.log(`  Max retry attempts: ${config.attempts}`);
-    console.log('');
+    console.log("");
   }
 }

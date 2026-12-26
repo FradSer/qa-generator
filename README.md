@@ -12,7 +12,7 @@ A sophisticated TypeScript application that leverages multiple AI providers to g
 - **Multiple AI Providers**: Seamless integration with QianFan, Groq, and OpenAI
 - **Service-Oriented Architecture**: Clean separation of concerns with dependency injection
 - **Region-based Generation**: Support for multiple regions with customizable names and descriptions
-- **Quality Assurance**: 
+- **Quality Assurance**:
   - Automatic duplicate question detection
   - Multiple retry attempts for answer generation
   - Progress auto-save and recovery
@@ -23,6 +23,7 @@ A sophisticated TypeScript application that leverages multiple AI providers to g
 ## Prerequisites
 
 Before you begin, ensure you have:
+
 - [Bun](https://bun.sh) runtime installed
 - At least one AI provider configured:
   - **QianFan**: QIANFAN_ACCESS_KEY and QIANFAN_SECRET_KEY
@@ -33,22 +34,26 @@ Before you begin, ensure you have:
 ## Getting Started
 
 1. Clone the repository:
+
 ```bash
 git clone https://github.com/FradSer/qa-generator.git
 cd qa-generator
 ```
 
 2. Install dependencies:
+
 ```bash
 bun install
 ```
 
 3. Set up environment variables:
+
 ```bash
 cp .env.example .env
 ```
 
 4. Configure your API keys in `.env`:
+
 ```bash
 # QianFan provider (default)
 QIANFAN_ACCESS_KEY=your_qianfan_access_key
@@ -82,10 +87,12 @@ bun run start -m questions -r chibi -c 100 -w 3
 ### Parameters
 
 **Required Arguments:**
+
 - `-m, --mode <type>`: Operation mode (`questions`|`answers`|`all`)
 - `-r, --region <name>`: Region name in pinyin (e.g., "chibi", "changzhou")
 
 **Optional Arguments:**
+
 - `-c, --count <number>`: Total questions to generate (default: 1000, max: 10000)
 - `-w, --workers <number>`: Number of worker threads (default: 5, max: 50)
 - `--max-q-per-worker <number>`: Maximum questions per worker (default: 50)
@@ -95,6 +102,7 @@ bun run start -m questions -r chibi -c 100 -w 3
 - `-p, --provider <name>`: AI provider (qianfan|groq|openai, default: qianfan)
 
 **Utility Flags:**
+
 - `-h, --help`: Show detailed help message
 - `-l, --list`: List all available regions
 - `-v, --version`: Show version information
@@ -115,6 +123,7 @@ Visit `http://localhost:3000` to access the web interface.
 The application leverages a multi-threaded worker system for parallel processing:
 
 - **Architecture**:
+
   - Tasks are evenly distributed among worker threads
   - Each worker processes its assigned batch independently
   - Workers are automatically cleaned up after task completion
@@ -127,6 +136,7 @@ The application leverages a multi-threaded worker system for parallel processing
   - Set retry attempts for failed tasks (`--attempts`)
 
 Example with optimized worker configuration:
+
 ```bash
 bun run start --mode all --region chibi --workers 20 --batch 25 --delay 2000
 ```
@@ -134,18 +144,21 @@ bun run start --mode all --region chibi --workers 20 --batch 25 --delay 2000
 ### Example Commands
 
 1. **Quick start with interactive mode:**
+
 ```bash
 bun run start --interactive
 # Follow the guided prompts to configure your generation
 ```
 
 2. **List available regions:**
+
 ```bash
 bun run start --list
 # Shows all supported regions with descriptions
 ```
 
 3. **Generate questions for a specific region:**
+
 ```bash
 # Long form
 bun run start --mode questions --region chibi --count 100
@@ -154,16 +167,19 @@ bun run start -m questions -r chibi -c 100
 ```
 
 4. **Generate answers for existing questions:**
+
 ```bash
 bun run start -m answers -r chibi -w 3
 ```
 
 5. **Full workflow with optimized settings:**
+
 ```bash
 bun run start -m all -r changzhou -c 500 -w 10 -b 100 -d 2000
 ```
 
 6. **High-volume processing with different providers:**
+
 ```bash
 # Using Groq provider
 bun run start -m questions -r chibi -c 2000 -p groq -w 15
@@ -173,6 +189,7 @@ AI_PROVIDER=openai bun run start -m answers -r chibi
 ```
 
 7. **Conservative processing for rate-limited scenarios:**
+
 ```bash
 bun run start -m all -r chibi -w 2 -d 3000 -a 5
 ```
@@ -185,7 +202,7 @@ The application includes comprehensive help:
 # Show detailed help
 bun run start --help
 
-# List available regions  
+# List available regions
 bun run start --list
 
 # Show version information
@@ -204,13 +221,13 @@ export const regions: Region[] = [
   {
     name: "赤壁",
     pinyin: "chibi",
-    description: "湖北省咸宁市赤壁市，三国赤壁之战古战场所在地"
+    description: "湖北省咸宁市赤壁市，三国赤壁之战古战场所在地",
   },
   {
     name: "常州",
     pinyin: "changzhou",
-    description: "江苏省常州市"
-  }
+    description: "江苏省常州市",
+  },
   // Add new regions here
 ];
 ```
@@ -222,6 +239,7 @@ After adding regions, use `bun run start --list` to verify they appear correctly
 Each region generates two JSON files in the `data/` directory:
 
 1. Questions file: `data/<region>_q_results.json`
+
 ```json
 [
   {
@@ -232,6 +250,7 @@ Each region generates two JSON files in the `data/` directory:
 ```
 
 2. Q&A file: `data/<region>_qa_results.json`
+
 ```json
 [
   {
@@ -274,6 +293,7 @@ Each region generates two JSON files in the `data/` directory:
 The modern CLI interface provides:
 
 **User Experience:**
+
 - Interactive mode with guided prompts
 - Short and long flag support (-m, --mode)
 - Comprehensive help system with examples
@@ -281,6 +301,7 @@ The modern CLI interface provides:
 - Input validation with helpful error messages
 
 **Developer Experience:**
+
 - TypeScript-first CLI argument parsing
 - Extensive validation and error handling
 - Configuration summary before execution
@@ -291,12 +312,14 @@ The modern CLI interface provides:
 The application implements comprehensive security and error handling:
 
 **Security Features:**
+
 - Input validation and injection prevention
 - Path traversal protection
 - Automatic sensitive data redaction in logs
 - Security event tracking and monitoring
 
 **Error Handling:**
+
 - Result pattern for consistent error handling
 - Automatic retry with exponential backoff
 - Progress checkpointing and recovery
