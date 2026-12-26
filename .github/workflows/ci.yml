@@ -55,7 +55,11 @@ jobs:
     - name: Lint code
       run: bun run lint
       
-    - name: Check code formatting
+    - name: Report formatting across the entire repository
+      run: node_modules/.bin/prettier --check .
+      continue-on-error: true
+
+    - name: Reject new formatting issues
       env:
         BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       run: bash scripts/check-formatting.sh
