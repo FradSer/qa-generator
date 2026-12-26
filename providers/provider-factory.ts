@@ -1,7 +1,7 @@
-import type { AIProviderService } from '../types/provider';
-import type { Result } from '../types/result';
-import { Ok, Err } from '../types/result';
-import { SecureLogger, ErrorHandler } from '../utils/secure-logger';
+import type { AIProviderService } from "../types/provider";
+import type { Result } from "../types/result";
+import { Ok, Err } from "../types/result";
+import { SecureLogger, ErrorHandler } from "../utils/secure-logger";
 
 /**
  * Factory for creating AI provider instances
@@ -30,21 +30,23 @@ export class ProviderFactory {
       return Ok(this.cachedProvider);
     }
 
-    const providerName = process.env.AI_PROVIDER?.toLowerCase() || 'qianfan';
-    
+    const providerName = process.env.AI_PROVIDER?.toLowerCase() || "qianfan";
+
     try {
       switch (providerName) {
-        case 'qianfan':
+        case "qianfan":
           return this.createQianFanProvider();
-        case 'groq':
+        case "groq":
           return this.createGroqProvider();
-        case 'openai':
+        case "openai":
           return this.createOpenAIProvider();
         default:
           return Err(new Error(`Unsupported AI provider: ${providerName}`));
       }
     } catch (error) {
-      return Err(ErrorHandler.handle(error, `provider factory (${providerName})`));
+      return Err(
+        ErrorHandler.handle(error, `provider factory (${providerName})`),
+      );
     }
   }
 
@@ -54,17 +56,18 @@ export class ProviderFactory {
   private createQianFanProvider(): Result<AIProviderService, Error> {
     try {
       // Dynamic import to avoid loading unnecessary dependencies
-      const { setupQianFanEnvironment } = require('../providers/qianfan/client');
-      const { qianfanService } = require('../providers/qianfan/service');
-      
+      const {
+        setupQianFanEnvironment,
+      } = require("../providers/qianfan/client");
+      const { qianfanService } = require("../providers/qianfan/service");
+
       // Setup environment
       setupQianFanEnvironment();
-      
+
       this.cachedProvider = qianfanService;
-      SecureLogger.info('🤖 QianFan provider initialized');
-      
+      SecureLogger.info("🤖 QianFan provider initialized");
+
       return Ok(qianfanService);
-      
     } catch (error) {
       return Err(new Error(`Failed to initialize QianFan provider: ${error}`));
     }
@@ -75,16 +78,15 @@ export class ProviderFactory {
    */
   private createGroqProvider(): Result<AIProviderService, Error> {
     try {
-      const { setupGroqEnvironment } = require('../providers/groq/client');
-      const { groqService } = require('../providers/groq/service');
-      
+      const { setupGroqEnvironment } = require("../providers/groq/client");
+      const { groqService } = require("../providers/groq/service");
+
       setupGroqEnvironment();
-      
+
       this.cachedProvider = groqService;
-      SecureLogger.info('🤖 Groq provider initialized');
-      
+      SecureLogger.info("🤖 Groq provider initialized");
+
       return Ok(groqService);
-      
     } catch (error) {
       return Err(new Error(`Failed to initialize Groq provider: ${error}`));
     }
@@ -95,16 +97,15 @@ export class ProviderFactory {
    */
   private createOpenAIProvider(): Result<AIProviderService, Error> {
     try {
-      const { setupOpenAIEnvironment } = require('../providers/openai/client');
-      const { openaiService } = require('../providers/openai/service');
-      
+      const { setupOpenAIEnvironment } = require("../providers/openai/client");
+      const { openaiService } = require("../providers/openai/service");
+
       setupOpenAIEnvironment();
-      
+
       this.cachedProvider = openaiService;
-      SecureLogger.info('🤖 OpenAI provider initialized');
-      
+      SecureLogger.info("🤖 OpenAI provider initialized");
+
       return Ok(openaiService);
-      
     } catch (error) {
       return Err(new Error(`Failed to initialize OpenAI provider: ${error}`));
     }

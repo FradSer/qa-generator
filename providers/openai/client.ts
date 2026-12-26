@@ -1,7 +1,7 @@
-import { config } from 'dotenv';
-import OpenAI from 'openai';
-import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
-import type { AIProviderClient } from '../../types/provider';
+import { config } from "dotenv";
+import OpenAI from "openai";
+import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
+import type { AIProviderClient } from "../../types/provider";
 
 // Load environment variables from .env file
 config();
@@ -13,17 +13,17 @@ config();
  */
 export function setupOpenAIEnvironment() {
   if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OPENAI_API_KEY must be set in .env file');
+    throw new Error("OPENAI_API_KEY must be set in .env file");
   }
   if (!process.env.OPENAI_BASE_URL) {
-    throw new Error('OPENAI_BASE_URL must be set in .env file');
+    throw new Error("OPENAI_BASE_URL must be set in .env file");
   }
 }
 
 // MARK: - Core Client
 class OpenAIClient implements AIProviderClient {
   private client: OpenAI;
-  private defaultModel = 'ep-m-20250225150724-k45xk';
+  private defaultModel = "ep-m-20250225150724-k45xk";
 
   constructor() {
     this.client = new OpenAI({
@@ -32,13 +32,16 @@ class OpenAIClient implements AIProviderClient {
     });
   }
 
-  async chat(params: {
-    messages: Array<{ role: string; content: string }>;
-    stream?: boolean;
-    temperature?: number;
-    maxTokens?: number;
-    topP?: number;
-  }, model?: string) {
+  async chat(
+    params: {
+      messages: Array<{ role: string; content: string }>;
+      stream?: boolean;
+      temperature?: number;
+      maxTokens?: number;
+      topP?: number;
+    },
+    model?: string,
+  ) {
     return this.client.chat.completions.create({
       messages: params.messages as ChatCompletionMessageParam[],
       model: model || this.defaultModel,
@@ -50,4 +53,4 @@ class OpenAIClient implements AIProviderClient {
   }
 }
 
-export const openaiClient = new OpenAIClient(); 
+export const openaiClient = new OpenAIClient();

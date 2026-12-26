@@ -23,6 +23,7 @@
 ## 运行环境
 
 使用前请确保：
+
 - 已安装 [Bun](https://bun.sh) 运行环境
 - 有百度千帆 API 密钥（使用千帆模型时需要）
 - 有 Groq API 密钥（使用 Groq 模型时需要）
@@ -31,22 +32,26 @@
 ## 快速上手
 
 1. 克隆项目：
+
 ```bash
 git clone https://github.com/FradSer/qa-generator.git
 cd qa-generator
 ```
 
 2. 安装依赖：
+
 ```bash
 bun install
 ```
 
 3. 配置环境变量：
+
 ```bash
 cp .env.example .env
 ```
 
 4. 在 `.env` 中填写 API 密钥：
+
 ```bash
 # Required for QianFan provider (default)
 QIANFAN_ACCESS_KEY=your_qianfan_access_key
@@ -67,6 +72,7 @@ bun run start [参数]
 ### 参数说明
 
 必需参数：
+
 - `--mode <类型>`：运行模式
   - `questions`：仅生成问题
   - `answers`：仅生成答案
@@ -74,9 +80,11 @@ bun run start [参数]
 - `--region <名称>`：地区拼音（如 "chibi" 代表赤壁）
 
 可选参数：
+
 - `--count <数字>`：生成问题数量（默认：100）
 
 工作线程相关参数：
+
 - `--workers <数字>`：工作线程数（默认：CPU核心数-1）
 - `--batch <数字>`：批处理大小（默认：50）
 - `--delay <数字>`：批次间延迟（毫秒）（默认：1000）
@@ -97,6 +105,7 @@ bun run dev
 应用采用多线程工作系统进行并行处理：
 
 - **架构**：
+
   - 任务均匀分配给工作线程
   - 每个工作线程独立处理其分配的批次
   - 任务完成后自动清理工作线程
@@ -109,6 +118,7 @@ bun run dev
   - 设置失败任务重试次数（`--attempts`）
 
 优化的工作线程配置示例：
+
 ```bash
 bun run start --mode all --region chibi --workers 20 --batch 25 --delay 2000
 ```
@@ -116,21 +126,25 @@ bun run start --mode all --region chibi --workers 20 --batch 25 --delay 2000
 ### 使用示例
 
 1. 为特定地区生成问题：
+
 ```bash
 bun run start --mode questions --region chibi --count 50
 ```
 
 2. 为已有问题生成答案：
+
 ```bash
 bun run start --mode answers --region chibi
 ```
 
 3. 同时生成问题和答案：
+
 ```bash
 bun run start --mode all --region chibi --count 100
 ```
 
 4. 使用 Groq 模型：
+
 ```bash
 AI_PROVIDER=groq bun run start --mode all --region chibi
 ```
@@ -144,14 +158,14 @@ export const regions: Region[] = [
   {
     name: "赤壁",
     pinyin: "chibi",
-    description: "湖北省咸宁市赤壁市，三国赤壁之战古战场所在地"
+    description: "湖北省咸宁市赤壁市，三国赤壁之战古战场所在地",
   },
   // 在此添加新地区
   {
     name: "新地区",
     pinyin: "xindiqiu",
-    description: "新地区的描述"
-  }
+    description: "新地区的描述",
+  },
 ];
 ```
 
@@ -160,6 +174,7 @@ export const regions: Region[] = [
 每个地区会在 `data` 目录下生成两个 JSON 文件：
 
 1. 问题文件：`<地区>_q_results.json`
+
 ```json
 [
   {
@@ -170,6 +185,7 @@ export const regions: Region[] = [
 ```
 
 2. 问答文件：`<地区>_qa_results.json`
+
 ```json
 [
   {
@@ -201,6 +217,7 @@ export const regions: Region[] = [
 ## 错误处理
 
 本应用实现了强大的错误处理机制：
+
 - API 调用失败自动重试
 - 答案生成后自动保存进度
 - 智能检测并过滤重复问题
@@ -213,4 +230,4 @@ export const regions: Region[] = [
 
 ## 许可证
 
-本项目基于 MIT 许可证开源 - 详见 LICENSE 文件 
+本项目基于 MIT 许可证开源 - 详见 LICENSE 文件

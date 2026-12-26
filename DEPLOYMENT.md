@@ -16,6 +16,7 @@
 ## 🔧 系统要求
 
 ### 最低系统要求
+
 - **操作系统**: Linux (Ubuntu 20.04+), macOS (10.15+), Windows Server 2019+
 - **Node.js**: 18.0.0 或更高版本
 - **内存**: 最少 2GB RAM，推荐 4GB+
@@ -23,6 +24,7 @@
 - **网络**: 稳定的互联网连接（用于AI API调用）
 
 ### 推荐生产环境规格
+
 - **CPU**: 4核心或更多
 - **内存**: 8GB RAM
 - **存储**: 50GB SSD
@@ -31,18 +33,21 @@
 ## 🚀 快速部署
 
 ### 1. 克隆项目并进入目录
+
 ```bash
 git clone https://github.com/FradSer/qa-generator.git
 cd qa-generator
 ```
 
 ### 2. 运行自动化部署脚本
+
 ```bash
 chmod +x scripts/start-production.sh
 ./scripts/start-production.sh start
 ```
 
 脚本将自动执行以下操作：
+
 - ✅ 检查系统要求
 - ✅ 设置必要目录
 - ✅ 验证环境配置
@@ -51,11 +56,13 @@ chmod +x scripts/start-production.sh
 - ✅ 启动服务器
 
 ### 3. 验证部署
+
 ```bash
 curl http://localhost:3000/api/health
 ```
 
 应该返回：
+
 ```
 HEALTHY
 Version: 0.0.5
@@ -68,16 +75,19 @@ Services: filesystem=healthy, memory=healthy, environment=healthy, workers=healt
 ### 环境变量配置
 
 1. **创建生产环境配置文件**：
+
 ```bash
 cp .env.production .env
 ```
 
 2. **生成安全的API密钥**：
+
 ```bash
 node scripts/generate-api-key.js --save
 ```
 
 3. **配置关键环境变量**：
+
 ```bash
 # 必须配置的变量
 NODE_ENV=production
@@ -97,6 +107,7 @@ MAX_MEMORY_MB=2048
 ### AI提供商设置
 
 #### QianFan (百度千帆)
+
 ```bash
 QIANFAN_ACCESS_KEY=your_access_key
 QIANFAN_SECRET_KEY=your_secret_key
@@ -104,12 +115,14 @@ AI_PROVIDER=qianfan
 ```
 
 #### Groq
+
 ```bash
 GROQ_API_KEY=your_groq_api_key
 AI_PROVIDER=groq
 ```
 
 #### OpenAI
+
 ```bash
 OPENAI_API_KEY=your_openai_api_key
 OPENAI_BASE_URL=https://api.openai.com/v1
@@ -187,7 +200,7 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_cache_bypass $http_upgrade;
-        
+
         # 超时配置
         proxy_connect_timeout 60s;
         proxy_send_timeout 60s;
@@ -230,35 +243,40 @@ export NODE_OPTIONS="--max-old-space-size=2048"
 使用PM2进行生产环境进程管理：
 
 1. **安装PM2**：
+
 ```bash
 npm install -g pm2
 ```
 
 2. **创建PM2配置文件** (`ecosystem.config.js`)：
+
 ```javascript
 module.exports = {
-  apps: [{
-    name: 'qa-generator',
-    script: 'npm',
-    args: 'run start:next',
-    cwd: '/path/to/qa-generator',
-    instances: 1,
-    autorestart: true,
-    watch: false,
-    max_memory_restart: '2G',
-    env: {
-      NODE_ENV: 'production',
-      PORT: 3000
+  apps: [
+    {
+      name: "qa-generator",
+      script: "npm",
+      args: "run start:next",
+      cwd: "/path/to/qa-generator",
+      instances: 1,
+      autorestart: true,
+      watch: false,
+      max_memory_restart: "2G",
+      env: {
+        NODE_ENV: "production",
+        PORT: 3000,
+      },
+      log_file: "logs/combined.log",
+      out_file: "logs/out.log",
+      error_file: "logs/error.log",
+      time: true,
     },
-    log_file: 'logs/combined.log',
-    out_file: 'logs/out.log',
-    error_file: 'logs/error.log',
-    time: true
-  }]
+  ],
 };
 ```
 
 3. **启动应用**：
+
 ```bash
 pm2 start ecosystem.config.js
 pm2 save
@@ -275,6 +293,7 @@ pm2 startup
 ### 监控指标
 
 系统自动监控以下指标：
+
 - 内存使用情况
 - 文件系统状态
 - 环境配置
@@ -284,11 +303,13 @@ pm2 startup
 ### 日志配置
 
 日志文件位置：
+
 - `logs/app.log` - 应用日志
 - `logs/access.log` - 访问日志
 - `logs/error.log` - 错误日志
 
 日志级别配置：
+
 ```bash
 LOG_LEVEL=info  # error, warn, info, debug
 STRUCTURED_LOGGING=true
@@ -298,6 +319,7 @@ SECURITY_LOGGING=true
 ### 外部监控集成
 
 #### Prometheus监控
+
 ```bash
 # 如果使用Prometheus
 PROMETHEUS_ENABLED=true
@@ -305,6 +327,7 @@ PROMETHEUS_PORT=9090
 ```
 
 #### Sentry错误追踪
+
 ```bash
 SENTRY_DSN=your_sentry_dsn
 ```
@@ -312,6 +335,7 @@ SENTRY_DSN=your_sentry_dsn
 ## 🔄 运维命令
 
 ### 服务控制
+
 ```bash
 # 启动服务
 ./scripts/start-production.sh start
@@ -330,6 +354,7 @@ SENTRY_DSN=your_sentry_dsn
 ```
 
 ### 数据管理
+
 ```bash
 # 数据备份自动在启动时创建
 # 手动备份
@@ -340,6 +365,7 @@ tar -xzf backup_20231201.tar.gz -C data/
 ```
 
 ### 日志查看
+
 ```bash
 # 实时查看应用日志
 tail -f logs/app.log
@@ -356,9 +382,11 @@ grep "ERROR" logs/app.log
 ### 常见问题
 
 #### 1. 服务启动失败
+
 **症状**: 服务无法启动或立即退出
 
 **排查步骤**:
+
 ```bash
 # 检查日志
 cat logs/app.log
@@ -371,9 +399,11 @@ lsof -i :3000
 ```
 
 #### 2. API密钥错误
+
 **症状**: 返回401 Unauthorized
 
 **解决方案**:
+
 ```bash
 # 重新生成API密钥
 node scripts/generate-api-key.js --save
@@ -383,9 +413,11 @@ echo $QA_GENERATOR_API_KEY
 ```
 
 #### 3. 内存不足
+
 **症状**: 进程被系统杀死或性能下降
 
 **解决方案**:
+
 ```bash
 # 检查内存使用
 curl localhost:3000/api/health?metrics=true
@@ -398,9 +430,11 @@ export MAX_MEMORY_MB=4096
 ```
 
 #### 4. AI API调用失败
+
 **症状**: 生成任务失败
 
 **排查步骤**:
+
 ```bash
 # 检查API密钥配置
 env | grep -E "(QIANFAN|GROQ|OPENAI)"
@@ -417,6 +451,7 @@ grep "API" logs/error.log
 ### 性能调优
 
 #### CPU使用率高
+
 ```bash
 # 减少worker数量
 DEFAULT_WORKER_COUNT=5
@@ -426,6 +461,7 @@ WORKER_DELAY_MS=2000
 ```
 
 #### 内存使用率高
+
 ```bash
 # 启用垃圾回收
 GC_ENABLED=true
@@ -439,16 +475,19 @@ MAX_BATCH_SIZE=25
 ### 定期维护任务
 
 #### 每日
+
 - [ ] 检查服务状态
 - [ ] 查看错误日志
 - [ ] 验证磁盘空间
 
 #### 每周
+
 - [ ] 清理旧日志文件
 - [ ] 检查内存使用趋势
 - [ ] 验证备份完整性
 
 #### 每月
+
 - [ ] 更新安全补丁
 - [ ] 审查API使用情况
 - [ ] 性能优化评估

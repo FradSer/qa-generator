@@ -9,13 +9,15 @@ QA Generator 提供完整的 RESTful API，支持通过HTTP接口集成和自动
 ### 认证方式
 
 **方式1：请求头认证 (推荐)**
+
 ```bash
 curl -H "X-API-Key: your_api_key_here" \
      -H "Content-Type: application/json" \
      http://localhost:3000/api/endpoint
 ```
 
-**方式2：Bearer Token认证**  
+**方式2：Bearer Token认证**
+
 ```bash
 curl -H "Authorization: Bearer your_api_key_here" \
      -H "Content-Type: application/json" \
@@ -34,13 +36,13 @@ node scripts/generate-api-key.js --save
 
 ## 📝 API端点列表
 
-| 端点 | 方法 | 描述 | 认证 |
-|------|------|------|------|
-| `/api/health` | GET | 系统健康检查 | ❌ |
-| `/api/health` | POST | 详细健康检查 | ✅ |
-| `/api/generate` | POST | 生成问答内容 | ✅ |
-| `/api/generate/stop` | POST | 停止生成任务 | ✅ |
-| `/api/regions` | POST | 添加新地区 | ✅ |
+| 端点                 | 方法 | 描述         | 认证 |
+| -------------------- | ---- | ------------ | ---- |
+| `/api/health`        | GET  | 系统健康检查 | ❌   |
+| `/api/health`        | POST | 详细健康检查 | ✅   |
+| `/api/generate`      | POST | 生成问答内容 | ✅   |
+| `/api/generate/stop` | POST | 停止生成任务 | ✅   |
+| `/api/regions`       | POST | 添加新地区   | ✅   |
 
 ## 🏥 健康检查 API
 
@@ -49,15 +51,18 @@ node scripts/generate-api-key.js --save
 基础健康检查端点，无需认证，用于监控系统状态。
 
 **请求示例**：
+
 ```bash
 curl http://localhost:3000/api/health
 ```
 
 **查询参数**：
+
 - `metrics=true` - 包含系统性能指标
 - `format=text` - 返回纯文本格式
 
 **响应示例**：
+
 ```json
 {
   "status": "healthy",
@@ -72,7 +77,7 @@ curl http://localhost:3000/api/health
       "lastCheck": "2024-01-01T12:00:00.000Z"
     },
     "memory": {
-      "status": "healthy", 
+      "status": "healthy",
       "message": "Memory usage: 512MB (heap: 256MB)"
     },
     "environment": {
@@ -88,16 +93,19 @@ curl http://localhost:3000/api/health
 ```
 
 **状态码**：
+
 - `200` - 系统健康
 - `207` - 系统部分降级
 - `503` - 系统不健康
 
 **纯文本格式示例**：
+
 ```bash
 curl "http://localhost:3000/api/health?format=text"
 ```
 
 响应：
+
 ```
 HEALTHY
 Version: 0.0.5
@@ -110,6 +118,7 @@ Services: filesystem=healthy, memory=healthy, environment=healthy, workers=healt
 详细健康检查，需要API密钥认证，返回完整的系统指标。
 
 **请求示例**：
+
 ```bash
 curl -X POST \
   -H "X-API-Key: your_api_key" \
@@ -117,13 +126,16 @@ curl -X POST \
 ```
 
 **响应示例**：
+
 ```json
 {
   "status": "healthy",
-  "timestamp": "2024-01-01T12:00:00.000Z", 
+  "timestamp": "2024-01-01T12:00:00.000Z",
   "version": "0.0.5",
   "uptime": 3600000,
-  "services": { /* 同基础检查 */ },
+  "services": {
+    /* 同基础检查 */
+  },
   "metrics": {
     "memoryUsage": {
       "rss": 536870912,
@@ -148,6 +160,7 @@ curl -X POST \
 启动问答内容生成任务，支持流式响应监控生成进度。
 
 **请求体**：
+
 ```json
 {
   "mode": "questions",
@@ -163,18 +176,19 @@ curl -X POST \
 
 **参数说明**：
 
-| 参数 | 类型 | 必需 | 描述 | 默认值 | 范围 |
-|------|------|------|------|--------|------|
-| `mode` | string | ✅ | 生成模式 | - | `questions`\|`answers`\|`all` |
-| `region` | string | ✅ | 地区拼音名 | - | 见地区列表 |
-| `totalCount` | number | ❌ | 总问题数量 | 1000 | 1-10000 |
-| `workerCount` | number | ❌ | Worker数量 | 5 | 1-50 |
-| `maxAttempts` | number | ❌ | 最大重试次数 | 3 | 1-10 |
-| `batchSize` | number | ❌ | 批处理大小 | 50 | 1-200 |
-| `delay` | number | ❌ | 批次间延迟(ms) | 1000 | 0-10000 |
-| `provider` | string | ❌ | AI提供商 | qianfan | `qianfan`\|`groq`\|`openai` |
+| 参数          | 类型   | 必需 | 描述           | 默认值  | 范围                          |
+| ------------- | ------ | ---- | -------------- | ------- | ----------------------------- |
+| `mode`        | string | ✅   | 生成模式       | -       | `questions`\|`answers`\|`all` |
+| `region`      | string | ✅   | 地区拼音名     | -       | 见地区列表                    |
+| `totalCount`  | number | ❌   | 总问题数量     | 1000    | 1-10000                       |
+| `workerCount` | number | ❌   | Worker数量     | 5       | 1-50                          |
+| `maxAttempts` | number | ❌   | 最大重试次数   | 3       | 1-10                          |
+| `batchSize`   | number | ❌   | 批处理大小     | 50      | 1-200                         |
+| `delay`       | number | ❌   | 批次间延迟(ms) | 1000    | 0-10000                       |
+| `provider`    | string | ❌   | AI提供商       | qianfan | `qianfan`\|`groq`\|`openai`   |
 
 **请求示例**：
+
 ```bash
 curl -X POST \
   -H "X-API-Key: your_api_key" \
@@ -209,40 +223,41 @@ data: {"type": "end", "code": 0}
 
 **事件类型**：
 
-| 类型 | 描述 | 数据字段 |
-|------|------|----------|
-| `log` | 日志信息 | `message` |
-| `progress` | 进度更新 | `current`, `total` |
-| `success` | 成功消息 | `message` |
-| `error` | 错误信息 | `message` |
-| `end` | 任务结束 | `code` (0=成功, 非0=失败) |
+| 类型       | 描述     | 数据字段                  |
+| ---------- | -------- | ------------------------- |
+| `log`      | 日志信息 | `message`                 |
+| `progress` | 进度更新 | `current`, `total`        |
+| `success`  | 成功消息 | `message`                 |
+| `error`    | 错误信息 | `message`                 |
+| `end`      | 任务结束 | `code` (0=成功, 非0=失败) |
 
 **JavaScript客户端示例**：
+
 ```javascript
-const eventSource = new EventSource('/api/generate', {
+const eventSource = new EventSource("/api/generate", {
   headers: {
-    'X-API-Key': 'your_api_key'
-  }
+    "X-API-Key": "your_api_key",
+  },
 });
 
-eventSource.onmessage = function(event) {
+eventSource.onmessage = function (event) {
   const data = JSON.parse(event.data);
-  
-  switch(data.type) {
-    case 'log':
-      console.log('日志:', data.message);
+
+  switch (data.type) {
+    case "log":
+      console.log("日志:", data.message);
       break;
-    case 'progress':
+    case "progress":
       console.log(`进度: ${data.current}/${data.total}`);
       break;
-    case 'success':
-      console.log('成功:', data.message);
+    case "success":
+      console.log("成功:", data.message);
       break;
-    case 'error':
-      console.error('错误:', data.message);
+    case "error":
+      console.error("错误:", data.message);
       break;
-    case 'end':
-      console.log('任务结束, 代码:', data.code);
+    case "end":
+      console.log("任务结束, 代码:", data.code);
       eventSource.close();
       break;
   }
@@ -254,6 +269,7 @@ eventSource.onmessage = function(event) {
 停止当前正在运行的生成任务。
 
 **请求示例**：
+
 ```bash
 curl -X POST \
   -H "X-API-Key: your_api_key" \
@@ -261,6 +277,7 @@ curl -X POST \
 ```
 
 **响应示例**：
+
 ```json
 {
   "success": true,
@@ -269,6 +286,7 @@ curl -X POST \
 ```
 
 **状态码**：
+
 - `200` - 停止成功
 - `404` - 没有运行中的任务
 - `500` - 停止失败
@@ -280,23 +298,25 @@ curl -X POST \
 添加新的地区配置到系统中。
 
 **请求体**：
+
 ```json
 {
   "name": "北京",
-  "pinyin": "beijing", 
+  "pinyin": "beijing",
   "description": "中华人民共和国首都，政治、文化中心"
 }
 ```
 
 **参数说明**：
 
-| 参数 | 类型 | 必需 | 描述 | 限制 |
-|------|------|------|------|------|
-| `name` | string | ✅ | 地区中文名称 | 1-100字符 |
-| `pinyin` | string | ✅ | 地区拼音 | 小写字母、数字、下划线 |
-| `description` | string | ✅ | 地区描述 | 1-500字符 |
+| 参数          | 类型   | 必需 | 描述         | 限制                   |
+| ------------- | ------ | ---- | ------------ | ---------------------- |
+| `name`        | string | ✅   | 地区中文名称 | 1-100字符              |
+| `pinyin`      | string | ✅   | 地区拼音     | 小写字母、数字、下划线 |
+| `description` | string | ✅   | 地区描述     | 1-500字符              |
 
 **请求示例**：
+
 ```bash
 curl -X POST \
   -H "X-API-Key: your_api_key" \
@@ -310,6 +330,7 @@ curl -X POST \
 ```
 
 **响应示例**：
+
 ```json
 {
   "success": true
@@ -325,7 +346,7 @@ curl -X POST \
 ```json
 {
   "error": "错误描述消息",
-  "code": "ERROR_CODE", 
+  "code": "ERROR_CODE",
   "timestamp": "2024-01-01T12:00:00.000Z",
   "details": "详细错误信息 (可选)"
 }
@@ -333,37 +354,38 @@ curl -X POST \
 
 ### 常见错误代码
 
-| HTTP状态码 | 错误代码 | 描述 | 解决方法 |
-|------------|----------|------|----------|
-| 400 | `INVALID_REQUEST` | 请求参数无效 | 检查请求体格式和参数 |
-| 401 | `UNAUTHORIZED` | API密钥无效或缺失 | 提供有效的API密钥 |
-| 429 | `RATE_LIMIT_EXCEEDED` | 请求频率超过限制 | 降低请求频率 |
-| 500 | `INTERNAL_ERROR` | 内部服务器错误 | 检查服务器日志 |
-| 503 | `SERVICE_UNAVAILABLE` | 服务不可用 | 检查系统健康状态 |
+| HTTP状态码 | 错误代码              | 描述              | 解决方法             |
+| ---------- | --------------------- | ----------------- | -------------------- |
+| 400        | `INVALID_REQUEST`     | 请求参数无效      | 检查请求体格式和参数 |
+| 401        | `UNAUTHORIZED`        | API密钥无效或缺失 | 提供有效的API密钥    |
+| 429        | `RATE_LIMIT_EXCEEDED` | 请求频率超过限制  | 降低请求频率         |
+| 500        | `INTERNAL_ERROR`      | 内部服务器错误    | 检查服务器日志       |
+| 503        | `SERVICE_UNAVAILABLE` | 服务不可用        | 检查系统健康状态     |
 
 ### 错误处理示例
 
 **JavaScript示例**：
+
 ```javascript
 async function generateQuestions(data) {
   try {
-    const response = await fetch('/api/generate', {
-      method: 'POST',
+    const response = await fetch("/api/generate", {
+      method: "POST",
       headers: {
-        'X-API-Key': 'your_api_key',
-        'Content-Type': 'application/json'
+        "X-API-Key": "your_api_key",
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify(data)
+      body: JSON.stringify(data),
     });
-    
+
     if (!response.ok) {
       const error = await response.json();
       throw new Error(`API错误: ${error.error}`);
     }
-    
+
     return response.body; // 流式响应
   } catch (error) {
-    console.error('生成失败:', error.message);
+    console.error("生成失败:", error.message);
     throw error;
   }
 }
@@ -375,12 +397,13 @@ API实施速率限制以保护系统资源：
 
 - **默认限制**: 每个IP每分钟30次请求
 - **配置方式**: 通过环境变量 `RATE_LIMIT_PER_MINUTE`
-- **响应头**: 
+- **响应头**:
   - `X-RateLimit-Limit`: 速率限制值
   - `X-RateLimit-Remaining`: 剩余请求数
   - `X-RateLimit-Reset`: 限制重置时间
 
 **超过限制时的响应**：
+
 ```json
 {
   "error": "Rate limit exceeded",
@@ -394,17 +417,19 @@ API实施速率限制以保护系统资源：
 ### 健康检查集成
 
 **Prometheus监控**：
+
 ```yaml
 # prometheus.yml
 scrape_configs:
-  - job_name: 'qa-generator'
+  - job_name: "qa-generator"
     static_configs:
-      - targets: ['localhost:3000']
-    metrics_path: '/api/health'
+      - targets: ["localhost:3000"]
+    metrics_path: "/api/health"
     scrape_interval: 30s
 ```
 
 **监控脚本**：
+
 ```bash
 #!/bin/bash
 # health-monitor.sh
@@ -428,24 +453,24 @@ class QAGeneratorClient {
     this.baseUrl = baseUrl;
     this.apiKey = apiKey;
   }
-  
+
   async generateQuestions(region, count = 100) {
     const response = await fetch(`${this.baseUrl}/api/generate`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'X-API-Key': this.apiKey,
-        'Content-Type': 'application/json'
+        "X-API-Key": this.apiKey,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        mode: 'questions',
+        mode: "questions",
         region,
-        totalCount: count
-      })
+        totalCount: count,
+      }),
     });
-    
+
     return response.body;
   }
-  
+
   async getHealth() {
     const response = await fetch(`${this.baseUrl}/api/health`);
     return response.json();
@@ -453,9 +478,9 @@ class QAGeneratorClient {
 }
 
 // 使用示例
-const client = new QAGeneratorClient('http://localhost:3000', 'your_api_key');
+const client = new QAGeneratorClient("http://localhost:3000", "your_api_key");
 const health = await client.getHealth();
-console.log('系统状态:', health.status);
+console.log("系统状态:", health.status);
 ```
 
 ### Python SDK示例
@@ -472,7 +497,7 @@ class QAGeneratorClient:
             'X-API-Key': api_key,
             'Content-Type': 'application/json'
         }
-    
+
     def generate_questions(self, region, count=100):
         data = {
             'mode': 'questions',
@@ -486,7 +511,7 @@ class QAGeneratorClient:
             stream=True
         )
         return response
-    
+
     def get_health(self):
         response = requests.get(f'{self.base_url}/api/health')
         return response.json()
@@ -525,7 +550,7 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -d '{
     "mode": "questions",
-    "region": "chibi", 
+    "region": "chibi",
     "totalCount": 10
   }' \
   "$BASE_URL/api/generate"

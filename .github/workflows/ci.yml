@@ -2,67 +2,59 @@ name: QA Generator CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main, fix/bun-ci ]
+    branches: [main, fix/bun-ci]
 
 env:
-  NODE_VERSION: '22.x'
-  
+  NODE_VERSION: "22.x"
+
 jobs:
   test:
     name: Test Suite
     runs-on: ubuntu-latest
-    
+
     strategy:
       matrix:
         node-version: [22.x, 24.x]
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      
-    - uses: ./.github/actions/setup
-      with:
-        node-version: ${{ matrix.node-version }}
-      
-    - name: Type checking
-      run: bun run typecheck
-      
-    - name: Run tests with coverage
-      run: bun run test:coverage --coverage-reporter=lcov
-      
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v3
-      with:
-        file: ./coverage/lcov.info
-        fail_ci_if_error: false
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Type checking
+        run: bun run typecheck
+
+      - name: Run tests with coverage
+        run: bun run test:coverage --coverage-reporter=lcov
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./coverage/lcov.info
+          fail_ci_if_error: false
 
   lint:
     name: Code Quality
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-      
-    - uses: ./.github/actions/setup
-      with:
-        node-version: ${{ env.NODE_VERSION }}
-      
-    - name: Lint code
-      run: bun run lint
-      
-    - name: Report formatting across the entire repository
-      run: node_modules/.bin/prettier --check .
-      continue-on-error: true
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Reject new formatting issues
-      env:
-        BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      run: bash scripts/check-formatting.sh
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Lint code
+        run: bun run lint
+
+      - name: Check formatting across the entire repository
+        run: node_modules/.bin/prettier --check .
 
   security:
     name: Security Scan
@@ -70,67 +62,67 @@ jobs:
     env:
       SNYK_CONFIGURED: ${{ secrets.SNYK_TOKEN != '' }}
       DEFAULT_BRANCH_PUSH: ${{ github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      
-    - uses: ./.github/actions/setup
-      with:
-        node-version: ${{ env.NODE_VERSION }}
-      
-    - name: Run security audit
-      run: bun audit --audit-level=moderate
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Report skipped Snyk scan
-      if: env.SNYK_CONFIGURED != 'true' || env.DEFAULT_BRANCH_PUSH != 'true'
-      run: |
-        if [[ "$SNYK_CONFIGURED" != true ]]; then
-          echo "::notice::Skipping Snyk because SNYK_TOKEN is not configured or unavailable."
-        else
-          echo "::notice::Snyk runs only on pushes to the default branch."
-        fi
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
 
-    - name: Run Snyk security scan
-      if: env.DEFAULT_BRANCH_PUSH == 'true' && env.SNYK_CONFIGURED == 'true'
-      uses: snyk/actions/node@11b673cfb4b0dc0d860a1323caa199d54950dcce
-      env:
-        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-      with:
-        args: --severity-threshold=medium
+      - name: Run security audit
+        run: bun audit --audit-level=moderate
+
+      - name: Report skipped Snyk scan
+        if: env.SNYK_CONFIGURED != 'true' || env.DEFAULT_BRANCH_PUSH != 'true'
+        run: |
+          if [[ "$SNYK_CONFIGURED" != true ]]; then
+            echo "::notice::Skipping Snyk because SNYK_TOKEN is not configured or unavailable."
+          else
+            echo "::notice::Snyk runs only on pushes to the default branch."
+          fi
+
+      - name: Run Snyk security scan
+        if: env.DEFAULT_BRANCH_PUSH == 'true' && env.SNYK_CONFIGURED == 'true'
+        uses: snyk/actions/node@11b673cfb4b0dc0d860a1323caa199d54950dcce
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: --severity-threshold=medium
 
   build:
     name: Build Application
     runs-on: ubuntu-latest
     needs: [test, lint, security]
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      
-    - uses: ./.github/actions/setup
-      with:
-        node-version: ${{ env.NODE_VERSION }}
-      
-    - name: Build application
-      run: bun run build
-      
-    - name: Upload build artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: build-files
-        path: |
-          .next/
-          !.next/cache/
-        include-hidden-files: true
-        if-no-files-found: error
-        retention-days: 7
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Build application
+        run: bun run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-files
+          path: |
+            .next/
+            !.next/cache/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
 
   integration-test:
     name: Integration Tests
     runs-on: ubuntu-latest
     needs: [build]
-    
+
     services:
       redis:
         image: redis:7-alpine
@@ -141,73 +133,73 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      
-    - uses: ./.github/actions/setup
-      with:
-        node-version: ${{ env.NODE_VERSION }}
-      
-    - name: Download build artifacts
-      uses: actions/download-artifact@v4
-      with:
-        name: build-files
-        path: .next
-        
-    - name: Run integration tests
-      env:
-        NODE_ENV: production
-        REDIS_URL: redis://localhost:6379
-        QA_GENERATOR_API_KEY: test_api_key_for_ci
-      run: |
-        node node_modules/next/dist/bin/next start &
-        server_pid=$!
-        trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-        curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://localhost:3000/api/health
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-files
+          path: .next
+
+      - name: Run integration tests
+        env:
+          NODE_ENV: production
+          REDIS_URL: redis://localhost:6379
+          QA_GENERATOR_API_KEY: test_api_key_for_ci
+        run: |
+          node node_modules/next/dist/bin/next start &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://localhost:3000/api/health
 
   docker:
     name: Docker Build
     runs-on: ubuntu-latest
     needs: [test, lint, build]
     if: github.ref == 'refs/heads/main'
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-      
-    - name: Login to Docker Hub
-      uses: docker/login-action@v3
-      with:
-        username: ${{ secrets.DOCKER_USERNAME }}
-        password: ${{ secrets.DOCKER_PASSWORD }}
-        
-    - name: Extract metadata
-      id: meta
-      uses: docker/metadata-action@v5
-      with:
-        images: |
-          fradser/qa-generator
-        tags: |
-          type=ref,event=branch
-          type=ref,event=pr
-          type=sha,prefix={{branch}}-
-          type=raw,value=latest,enable={{is_default_branch}}
-          
-    - name: Build and push Docker image
-      uses: docker/build-push-action@v5
-      with:
-        context: .
-        platforms: linux/amd64,linux/arm64
-        push: true
-        tags: ${{ steps.meta.outputs.tags }}
-        labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            fradser/qa-generator
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   deploy-staging:
     name: Deploy to Staging
@@ -215,12 +207,12 @@ jobs:
     needs: [integration-test]
     if: github.ref == 'refs/heads/develop'
     environment: staging
-    
+
     steps:
-    - name: Deploy to staging server
-      run: |
-        echo "Deploying to staging environment"
-        # Add actual deployment commands here
+      - name: Deploy to staging server
+        run: |
+          echo "Deploying to staging environment"
+          # Add actual deployment commands here
 
   deploy-production:
     name: Deploy to Production
@@ -228,24 +220,24 @@ jobs:
     needs: [docker]
     if: github.ref == 'refs/heads/main'
     environment: production
-    
+
     steps:
-    - name: Deploy to production server
-      run: |
-        echo "Deploying to production environment"
-        # Add actual deployment commands here
+      - name: Deploy to production server
+        run: |
+          echo "Deploying to production environment"
+          # Add actual deployment commands here
 
   notify:
     name: Notify Team
     runs-on: ubuntu-latest
     needs: [deploy-production]
     if: always()
-    
+
     steps:
-    - name: Send notification
-      uses: 8398a7/action-slack@v3
-      with:
-        status: ${{ job.status }}
-        channel: '#qa-generator'
-        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
-      if: env.SLACK_WEBHOOK != null
+      - name: Send notification
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          channel: "#qa-generator"
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        if: env.SLACK_WEBHOOK != null

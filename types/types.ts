@@ -13,4 +13,4 @@ export interface QAItem {
   question: string;
   reasoning_content: string;
   content: string;
-} 
+}

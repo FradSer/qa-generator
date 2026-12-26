@@ -47,7 +47,7 @@ export function isErr<T, E>(result: Result<T, E>): result is Failure<E> {
  */
 export function map<T, U, E>(
   result: Result<T, E>,
-  fn: (data: T) => U
+  fn: (data: T) => U,
 ): Result<U, E> {
   return isOk(result) ? Ok(fn(result.data)) : result;
 }
@@ -57,7 +57,7 @@ export function map<T, U, E>(
  */
 export function mapErr<T, E, F>(
   result: Result<T, E>,
-  fn: (error: E) => F
+  fn: (error: E) => F,
 ): Result<T, F> {
   return isErr(result) ? Err(fn(result.error)) : result;
 }
@@ -67,7 +67,7 @@ export function mapErr<T, E, F>(
  */
 export function andThen<T, U, E>(
   result: Result<T, E>,
-  fn: (data: T) => Result<U, E>
+  fn: (data: T) => Result<U, E>,
 ): Result<U, E> {
   return isOk(result) ? fn(result.data) : result;
 }

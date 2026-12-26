@@ -19,4 +19,4 @@ export interface QuestionWorkerTask extends WorkerTask {
  */
 export interface AnswerWorkerTask extends WorkerTask {
   question: string;
-} 
+}
