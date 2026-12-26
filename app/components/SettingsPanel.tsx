@@ -63,10 +63,11 @@ export function SettingsPanel({
               <div className="flex-1 space-y-6 pb-[100px]">
                 {/* Generation Mode */}
                 <div className="space-y-3">
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <span id="generation-mode-label" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                     Generation Mode
-                  </label>
+                  </span>
                   <RadioGroup
+                    aria-labelledby="generation-mode-label"
                     value={options.mode}
                     onValueChange={(value) => setOptions({ ...options, mode: value as any })}
                     className="flex flex-col gap-3"
@@ -114,9 +115,9 @@ export function SettingsPanel({
                 {/* Region Selection */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                    <span id="region-label" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                       Region
-                    </label>
+                    </span>
                     <Button
                       size="sm"
                       variant="flat"
@@ -129,6 +130,7 @@ export function SettingsPanel({
                     </Button>
                   </div>
                   <Select
+                    aria-labelledby="region-label"
                     value={options.region}
                     onChange={(e) => {
                       const selectedRegion = regions.find(r => r.name === e.target.value);

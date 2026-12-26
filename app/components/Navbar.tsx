@@ -76,6 +76,7 @@ export function NavbarComponent({
         <div className="flex items-center gap-2">
           <i className="ri-cpu-line text-blue-600 text-lg"></i>
           <Select
+            aria-label="AI provider"
             placeholder="Select a provider"
             selectedKeys={[selectedProvider]}
             className="w-48"
