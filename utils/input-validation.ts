@@ -1,4 +1,4 @@
-import path from 'node:path';
+import path from 'path';
 
 /**
  * Custom validation error class
