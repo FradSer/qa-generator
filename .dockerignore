@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.*
+.next
+node_modules
+coverage
+data
+test-data
+logs
+*.tsbuildinfo

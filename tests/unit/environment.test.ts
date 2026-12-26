@@ -144,8 +144,8 @@ describe('Environment Configuration', () => {
       const originalEnv = process.env;
       process.env = {
         ...originalEnv,
-        QIANFAN_ACCESS_KEY: 'test-access-key',
-        QIANFAN_SECRET_KEY: 'test-secret-key'
+        QIANFAN_ACCESS_KEY: 'test-access-key-123',
+        QIANFAN_SECRET_KEY: 'test-secret-key-456'
       };
       delete process.env.AI_PROVIDER;
 
@@ -200,8 +200,8 @@ describe('Environment Configuration', () => {
       process.env = {
         ...originalEnv,
         AI_PROVIDER: 'qianfan',
-        QIANFAN_ACCESS_KEY: 'test-key',
-        QIANFAN_SECRET_KEY: 'test-secret'
+        QIANFAN_ACCESS_KEY: 'test-access-key-123',
+        QIANFAN_SECRET_KEY: 'test-secret-key-456'
       };
       environment.load();
       process.env = originalEnv;
@@ -218,7 +218,7 @@ describe('Environment Configuration', () => {
     test('getProviderConfig returns correct configuration', () => {
       const config = environment.getProviderConfig('qianfan');
       expect(config).not.toBeNull();
-      expect(config?.accessKey).toBe('test-key');
+      expect(config?.accessKey).toBe('test-access-key-123');
     });
 
     test('getProviderConfig returns null for unconfigured provider', () => {
@@ -239,8 +239,8 @@ describe('Environment Configuration', () => {
       process.env = {
         ...originalEnv,
         AI_PROVIDER: 'qianfan',
-        QIANFAN_ACCESS_KEY: 'test-key',
-        QIANFAN_SECRET_KEY: 'test-secret'
+        QIANFAN_ACCESS_KEY: 'test-access-key-123',
+        QIANFAN_SECRET_KEY: 'test-secret-key-456'
       };
 
       const result1 = environment.load();
@@ -262,8 +262,8 @@ describe('Environment Configuration', () => {
       process.env = {
         ...originalEnv,
         AI_PROVIDER: 'qianfan',
-        QIANFAN_ACCESS_KEY: 'test-key',
-        QIANFAN_SECRET_KEY: 'test-secret'
+        QIANFAN_ACCESS_KEY: 'test-access-key-123',
+        QIANFAN_SECRET_KEY: 'test-secret-key-456'
       };
 
       environment.load();

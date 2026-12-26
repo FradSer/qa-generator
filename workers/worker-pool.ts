@@ -33,7 +33,7 @@ export class WorkerPool {
   private poolId: string;
   private readonly maxWorkers: number;
   private metrics: PoolMetrics;
-  private healthCheckInterval: NodeJS.Timeout | null = null;
+  private healthCheckInterval: ReturnType<typeof setInterval> | null = null;
 
   /**
    * Creates a new worker pool with enhanced performance monitoring
@@ -107,57 +107,14 @@ export class WorkerPool {
    * @returns Promise that resolves with the task result
    */
   async execute<T>(task: any): Promise<T> {
-    const startTime = Date.now();
-    
+    if (!this.workerStates.size) throw new Error('No workers available');
     return new Promise((resolve, reject) => {
-      const availableWorker = this.getOptimalWorker();
-      
-      if (availableWorker) {
-        const workerState = this.workerStates.get(availableWorker)!;
-        workerState.isAvailable = false;
-        workerState.taskCount++;
-        workerState.lastUsed = startTime;
-        
-        availableWorker.postMessage(task);
-        this.metrics.tasksQueued--;
-        
-        const busyCount = Array.from(this.workerStates.values()).filter(s => !s.isAvailable).length;
-        Logger.debug(`Assigned task to optimal worker (${busyCount}/${this.workerStates.size} busy)`);
-        
-        const messageHandler = (e: MessageEvent) => {
-          availableWorker.onmessage = null;
-          const workerState = this.workerStates.get(availableWorker)!;
-          workerState.isAvailable = true;
-          
-          // Update metrics
-          const taskTime = Date.now() - startTime;
-          this.metrics.tasksCompleted++;
-          this.metrics.averageTaskTime = 
-            (this.metrics.averageTaskTime * (this.metrics.tasksCompleted - 1) + taskTime) / 
-            this.metrics.tasksCompleted;
-          Logger.debug(`Task completed (${this.busyWorkers.size}/${this.workers.length} busy)`);
-          resolve(e.data as T);
-        };
-        
-        const errorHandler = (e: ErrorEvent) => {
-          worker.onerror = null;
-          this.busyWorkers.delete(worker);
-          Logger.error(`Worker error: ${e.message}`);
-          reject(e);
-        };
-        
-        worker.onmessage = messageHandler;
-        worker.onerror = errorHandler;
-      } else {
-        // Queue the task if no worker is available
-        this.metrics.tasksQueued++;
-        Logger.debug(`No workers available, queuing task (${this.taskQueue.length + 1} tasks queued)`);
-        this.taskQueue.push({ task, resolve, reject, startTime });
-        this.processTaskQueue();
-      }
+      this.taskQueue.push({ task, resolve, reject, startTime: Date.now() });
+      this.metrics.tasksQueued++;
+      this.processTaskQueue();
     });
   }
-  
+
   /**
    * Get the optimal worker based on task count and availability
    */
@@ -184,7 +141,6 @@ export class WorkerPool {
       workerState.taskCount++;
       workerState.lastUsed = Date.now();
       
-      optimalWorker.postMessage(queuedTask.task);
       this.metrics.tasksQueued--;
       
       const messageHandler = (e: MessageEvent) => {
@@ -211,6 +167,14 @@ export class WorkerPool {
       
       optimalWorker.onmessage = messageHandler;
       optimalWorker.onerror = errorHandler;
+      try {
+        optimalWorker.postMessage(queuedTask.task);
+      } catch (error) {
+        workerState.isAvailable = true;
+        optimalWorker.onmessage = null;
+        optimalWorker.onerror = null;
+        queuedTask.reject(error);
+      }
     }
   }
   

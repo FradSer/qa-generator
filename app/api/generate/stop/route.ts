@@ -7,7 +7,7 @@ import { APIAuthenticator } from '../../../../utils/auth';
  * Secure process termination utility
  */
 class SecureProcessManager {
-  private static getKillCommands(platform: 'win32' | 'unix') {
+  private static getKillCommands(platform: 'win32' | 'unix'): Record<'graceful' | 'force', [string, string[]]> {
     if (platform === 'win32') {
       return {
         graceful: ['taskkill', ['/F', '/IM', 'bun.exe']],

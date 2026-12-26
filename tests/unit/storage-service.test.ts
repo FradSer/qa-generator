@@ -10,7 +10,7 @@ describe('StorageService', () => {
   const testRegion = 'testregion';
 
   beforeEach(() => {
-    storageService = new StorageService();
+    storageService = new StorageService(testDataDir);
   });
 
   afterEach(async () => {
@@ -26,6 +26,7 @@ describe('StorageService', () => {
     it('should return empty array for non-existent file', async () => {
       const result = await storageService.loadQuestions(testRegion);
       
+      if (!result.success) throw result.error;
       expect(result.success).toBe(true);
       expect(result.data).toEqual([]);
     });
@@ -42,8 +43,9 @@ describe('StorageService', () => {
       const filePath = path.join(testDataDir, `${testRegion}_q_results.json`);
       await fs.writeFile(filePath, JSON.stringify(testQuestions, null, 2));
 
-      const result = await storageService.loadQuestions(testRegion, testDataDir);
+      const result = await storageService.loadQuestions(testRegion);
       
+      if (!result.success) throw result.error;
       expect(result.success).toBe(true);
       expect(result.data).toHaveLength(2);
       expect(result.data[0].question).toBe('Test question 1');
@@ -56,8 +58,9 @@ describe('StorageService', () => {
       const filePath = path.join(testDataDir, `${testRegion}_q_results.json`);
       await fs.writeFile(filePath, 'invalid json content');
 
-      const result = await storageService.loadQuestions(testRegion, testDataDir);
+      const result = await storageService.loadQuestions(testRegion);
       
+      if (result.success) throw new Error('Expected storage operation to fail');
       expect(result.success).toBe(false);
       expect(result.error.message).toContain('Failed to parse');
     });
@@ -69,8 +72,9 @@ describe('StorageService', () => {
         { question: 'New question', is_answered: false }
       ];
 
-      const result = await storageService.saveQuestions(testRegion, testQuestions, testDataDir);
+      const result = await storageService.saveQuestions(testRegion, testQuestions);
       
+      if (!result.success) throw result.error;
       expect(result.success).toBe(true);
 
       // Verify file was created
@@ -89,6 +93,7 @@ describe('StorageService', () => {
       const testQuestions: Question[] = [];
       const result = await storageService.saveQuestions('invalid123', testQuestions);
       
+      if (result.success) throw new Error('Expected storage operation to fail');
       expect(result.success).toBe(false);
       expect(result.error.message).toContain('must contain only lowercase letters');
     });
@@ -97,6 +102,7 @@ describe('StorageService', () => {
       const invalidQuestions = [{ invalidField: 'test' }] as any;
       const result = await storageService.saveQuestions(testRegion, invalidQuestions);
       
+      if (result.success) throw new Error('Expected storage operation to fail');
       expect(result.success).toBe(false);
       expect(result.error.message).toContain('Invalid question object');
     });
@@ -106,6 +112,7 @@ describe('StorageService', () => {
     it('should return empty array for non-existent file', async () => {
       const result = await storageService.loadAnswers(testRegion);
       
+      if (!result.success) throw result.error;
       expect(result.success).toBe(true);
       expect(result.data).toEqual([]);
     });
@@ -123,8 +130,9 @@ describe('StorageService', () => {
       const filePath = path.join(testDataDir, `${testRegion}_qa_results.json`);
       await fs.writeFile(filePath, JSON.stringify(testAnswers, null, 2));
 
-      const result = await storageService.loadAnswers(testRegion, testDataDir);
+      const result = await storageService.loadAnswers(testRegion);
       
+      if (!result.success) throw result.error;
       expect(result.success).toBe(true);
       expect(result.data).toHaveLength(1);
       expect(result.data[0].question).toBe('Test question');
@@ -155,8 +163,9 @@ describe('StorageService', () => {
       await fs.writeFile(questionsPath, JSON.stringify(testQuestions, null, 2));
       await fs.writeFile(answersPath, JSON.stringify(testAnswers, null, 2));
 
-      const result = await storageService.updateQuestionStatus(testRegion, testDataDir);
+      const result = await storageService.updateQuestionStatus(testRegion);
       
+      if (!result.success) throw result.error;
       expect(result.success).toBe(true);
       expect(result.data.questions).toHaveLength(2);
       expect(result.data.questions[0].is_answered).toBe(true);  // Should be updated
@@ -189,22 +198,24 @@ describe('StorageService', () => {
         JSON.stringify(testAnswers, null, 2)
       );
 
-      const result = await storageService.getRegionStats(testRegion, testDataDir);
+      const result = await storageService.getRegionStats(testRegion);
       
+      if (!result.success) throw result.error;
       expect(result.success).toBe(true);
       expect(result.data.totalQuestions).toBe(3);
       expect(result.data.totalAnswers).toBe(2);
       expect(result.data.answeredQuestions).toBe(2);
       expect(result.data.unansweredQuestions).toBe(1);
-      expect(result.data.completionPercentage).toBe(66.67);
+      expect(result.data.completionRate).toBeCloseTo(66.67, 2);
     });
 
     it('should handle no questions scenario', async () => {
-      const result = await storageService.getRegionStats(testRegion, testDataDir);
+      const result = await storageService.getRegionStats(testRegion);
       
+      if (!result.success) throw result.error;
       expect(result.success).toBe(true);
       expect(result.data.totalQuestions).toBe(0);
-      expect(result.data.completionPercentage).toBe(0);
+      expect(result.data.completionRate).toBe(0);
     });
   });
 });

@@ -244,8 +244,7 @@ export class QAGeneratorApp {
       const duration = Date.now() - startTime;
       SecureLogger.performance('workflow_execution', {
         duration,
-        mode: config.mode,
-        region: config.region.pinyin
+        metadata: { mode: config.mode, region: config.region.pinyin }
       });
       
     } catch (error) {
@@ -343,5 +342,3 @@ if (import.meta.main) {
     process.exit(1);
   });
 }
-
-export { QAGeneratorApp };

@@ -6,7 +6,7 @@ describe('Result Type', () => {
     test('creates successful result', () => {
       const result = Ok('test data');
       expect(result.success).toBe(true);
-      expect(result.data).toBe('test data');
+      expect(unwrap(result)).toBe('test data');
     });
   });
 
@@ -14,7 +14,7 @@ describe('Result Type', () => {
     test('creates error result', () => {
       const result = Err('test error');
       expect(result.success).toBe(false);
-      expect(result.error).toBe('test error');
+      expect(result).toEqual({ success: false, error: 'test error' });
     });
   });
 

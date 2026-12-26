@@ -1,8 +1,13 @@
 # QA Generator Production Dockerfile
 # Multi-stage build for optimized production image
 
+# The Next.js server launches the Bun CLI at runtime.
+FROM oven/bun:1.3.11-alpine AS bun
+FROM node:22-alpine AS base
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+
 # Stage 1: Dependencies and build
-FROM node:18-alpine AS builder
+FROM base AS builder
 
 # Set working directory
 WORKDIR /app
@@ -11,24 +16,19 @@ WORKDIR /app
 RUN apk add --no-cache libc6-compat
 
 # Copy package files
-COPY package.json yarn.lock ./
-COPY .yarnrc.yml ./
-COPY .yarn .yarn
+COPY package.json bun.lock ./
 
 # Install dependencies
-RUN yarn install --frozen-lockfile --production=false
+RUN bun install --frozen-lockfile --ignore-scripts
 
 # Copy source code
 COPY . .
 
-# Generate API key for build (will be overridden in production)
-RUN node scripts/generate-api-key.js --save
-
 # Build the application
-RUN yarn build
+RUN bun run build
 
 # Stage 2: Production runtime
-FROM node:18-alpine AS runtime
+FROM base AS runtime
 
 # Set NODE_ENV
 ENV NODE_ENV=production
@@ -48,18 +48,15 @@ RUN apk add --no-cache \
     tini
 
 # Copy package files
-COPY package.json yarn.lock ./
-COPY .yarnrc.yml ./
-COPY .yarn .yarn
+COPY package.json bun.lock ./
 
-# Install only production dependencies
-RUN yarn install --frozen-lockfile --production && \
-    yarn cache clean
-
-# Copy built application from builder stage
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+# Keep the CLI and its dependencies alongside Next.js.
+RUN bun install --frozen-lockfile --production --ignore-scripts && bun pm cache rm
+COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
+COPY --from=builder --chown=nextjs:nodejs /app/app.ts /app/next.config.mjs ./
+COPY --from=builder --chown=nextjs:nodejs /app/providers ./providers
+COPY --from=builder --chown=nextjs:nodejs /app/generators ./generators
+COPY --from=builder --chown=nextjs:nodejs /app/prompts ./prompts
 
 # Copy production scripts and utilities
 COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
@@ -92,4 +89,4 @@ ENTRYPOINT ["/sbin/tini", "--"]
 USER nextjs
 
 # Start the application
-CMD ["node", "server.js"]
+CMD ["node", "node_modules/next/dist/bin/next", "start"]

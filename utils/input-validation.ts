@@ -61,12 +61,15 @@ export class InputValidator {
    * Validate numeric parameters with bounds
    */
   static validateNumeric(
-    input: string | number, 
+    input: unknown,
     fieldName: string,
     min: number = 1,
     max: number = 10000
   ): number {
-    const value = typeof input === 'string' ? parseInt(input, 10) : input;
+    if (typeof input !== 'number' && (typeof input !== 'string' || !input.trim())) {
+      throw new ValidationError(`${fieldName} must be a valid number`);
+    }
+    const value = Number(input);
     
     if (isNaN(value)) {
       throw new ValidationError(`${fieldName} must be a valid number`);
@@ -304,7 +307,7 @@ export const ApiValidators = {
     
     const obj = data as Record<string, unknown>;
     
-    const result = {
+    const result: ReturnType<typeof ApiValidators.generateOptions> = {
       mode: InputValidator.validateMode(typeof obj.mode === 'string' ? obj.mode : ''),
       region: InputValidator.validateRegionPinyin(typeof obj.region === 'string' ? obj.region : ''),
       totalCount: InputValidator.validateNumeric(obj.totalCount, 'totalCount', 1, 10000),

@@ -72,12 +72,12 @@ export class SecureLogger {
       return this.sanitizeString(data);
     }
 
-    if (typeof data === 'object') {
-      return this.sanitizeObject(data);
-    }
-
     if (Array.isArray(data)) {
       return data.map(item => this.sanitize(item));
+    }
+
+    if (typeof data === 'object') {
+      return this.sanitizeObject(data);
     }
 
     return data;
@@ -96,7 +96,7 @@ export class SecureLogger {
 
     // Redact potential API keys (patterns like: key=abc123, "key": "abc123")
     sanitized = sanitized.replace(
-      /(["\s](?:api[_-]?key|secret|token|password)["\s]*[:=]\s*["\']?)[\w\-+/=]{8,}(["\']?)/gi,
+      /((?:^|["\s])(?:api[_-]?key|secret|token|password)["\s]*[:=]\s*["\']?)[\w\-+/=]{8,}(["\']?)/gi,
       `$1${this.REDACTED_PLACEHOLDER}$2`
     );
 
@@ -124,7 +124,7 @@ export class SecureLogger {
   /**
    * Sanitize object by recursively cleaning properties
    */
-  private static sanitizeObject(obj: Record<string, unknown>): Record<string, unknown> {
+  private static sanitizeObject(obj: object): Record<string, unknown> {
     const sanitized: Record<string, unknown> = {};
 
     for (const [key, value] of Object.entries(obj)) {
@@ -189,34 +189,34 @@ export class SecureLogger {
   /**
    * Secure logging methods that wrap the original logger
    */
+  private static formatMessage(message: string, data: unknown): unknown {
+    const text = this.sanitizeString(message);
+    return data === undefined ? text : { message: text, data: this.sanitize(data) };
+  }
+
   static info(message: string, data?: unknown): void {
-    const sanitizedData = data ? this.sanitize(data) : undefined;
-    Logger.info(message, sanitizedData);
+    Logger.info(this.formatMessage(message, data));
   }
 
   static warn(message: string, data?: unknown): void {
-    const sanitizedData = data ? this.sanitize(data) : undefined;
-    Logger.warn(message, sanitizedData);
+    Logger.warn(this.formatMessage(message, data));
   }
 
   static error(message: string, error?: unknown): void {
     const sanitizedError = error ? this.sanitize(error) : undefined;
-    Logger.error(message, sanitizedError);
+    Logger.error(this.sanitizeString(message), sanitizedError);
   }
 
   static debug(message: string, data?: unknown): void {
-    const sanitizedData = data ? this.sanitize(data) : undefined;
-    Logger.debug(message, sanitizedData);
+    Logger.debug(this.formatMessage(message, data));
   }
 
   static process(message: string, data?: unknown): void {
-    const sanitizedData = data ? this.sanitize(data) : undefined;
-    Logger.process(message, sanitizedData);
+    Logger.process(this.formatMessage(message, data));
   }
 
   static success(message: string, data?: unknown): void {
-    const sanitizedData = data ? this.sanitize(data) : undefined;
-    Logger.success(message, sanitizedData);
+    Logger.success(this.formatMessage(message, data));
   }
 
   /**
@@ -239,7 +239,7 @@ export class SecureLogger {
       metadata: details.metadata ? this.sanitize(details.metadata) : undefined
     };
 
-    Logger.info(`SECURITY_EVENT: ${event}`, sanitizedDetails);
+    this.info('SECURITY_EVENT: ' + event, sanitizedDetails);
   }
 
   /**
@@ -268,7 +268,7 @@ export class SecureLogger {
       metadata: metrics.metadata ? this.sanitize(metrics.metadata) : undefined
     };
 
-    Logger.info(`PERFORMANCE: ${operation}`, sanitizedMetrics);
+    this.info('PERFORMANCE: ' + operation, sanitizedMetrics);
   }
 
   /**

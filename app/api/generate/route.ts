@@ -43,7 +43,7 @@ export const POST = APIAuthenticator.withAuth(async (request: NextRequest) => {
 
         // Validate provider parameter
         const validProviders = ['qianfan', 'groq', 'openai'];
-        const provider = validProviders.includes(options.provider || '') ? options.provider : 'qianfan';
+        const provider = options.provider && validProviders.includes(options.provider) ? options.provider : 'qianfan';
         
         // Build secure environment with provider-specific configuration
         const secureEnv = buildSecureEnvironment(provider);
@@ -179,8 +179,8 @@ export const POST = APIAuthenticator.withAuth(async (request: NextRequest) => {
 /**
  * Build secure environment configuration for child process
  */
-function buildSecureEnvironment(provider: string): Record<string, string> {
-  const baseEnv = {
+function buildSecureEnvironment(provider: string): NodeJS.ProcessEnv {
+  const baseEnv: NodeJS.ProcessEnv = {
     NODE_ENV: process.env.NODE_ENV || 'production',
     PATH: process.env.PATH || '',
     AI_PROVIDER: provider

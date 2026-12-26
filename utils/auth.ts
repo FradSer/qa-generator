@@ -80,8 +80,8 @@ export class APIAuthenticator {
   /**
    * Middleware wrapper for API authentication with enhanced error handling
    */
-  static withAuth(handler: (request: NextRequest) => Promise<NextResponse>) {
-    return async (request: NextRequest): Promise<NextResponse> => {
+  static withAuth(handler: (request: NextRequest) => Promise<Response>) {
+    return async (request: NextRequest): Promise<Response> => {
       const authResult = this.performAuthentication(request);
       if (!authResult.success) {
         return authResult.response;

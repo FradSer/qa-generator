@@ -16,9 +16,9 @@ export const POST = APIAuthenticator.withAuth(async (request: NextRequest) => {
 
     // Validate and sanitize all fields to prevent injection
     try {
-      const safeName = InputValidator.validateStringInput(newRegion.name, 'name', 100);
+      const safeName = InputValidator.validateText(newRegion.name, 'name', 100);
       const safePinyin = InputValidator.validateRegionPinyin(newRegion.pinyin);
-      const safeDescription = InputValidator.validateStringInput(newRegion.description, 'description', 500);
+      const safeDescription = InputValidator.validateText(newRegion.description, 'description', 500);
       
       newRegion.name = safeName;
       newRegion.pinyin = safePinyin;

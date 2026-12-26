@@ -2,13 +2,17 @@
  * Result type for handling success/error states in a type-safe way
  * Similar to Rust's Result<T, E> or functional programming Either monad
  */
-export type Result<T, E> = {
+type Success<T> = {
   readonly success: true;
   readonly data: T;
-} | {
+};
+
+type Failure<E> = {
   readonly success: false;
   readonly error: E;
 };
+
+export type Result<T, E> = Success<T> | Failure<E>;
 
 /**
  * Creates a successful result
@@ -27,14 +31,14 @@ export function Err<E>(error: E): Result<never, E> {
 /**
  * Type guard to check if a Result is successful
  */
-export function isOk<T, E>(result: Result<T, E>): result is { success: true; data: T } {
+export function isOk<T, E>(result: Result<T, E>): result is Success<T> {
   return result.success;
 }
 
 /**
  * Type guard to check if a Result is an error
  */
-export function isErr<T, E>(result: Result<T, E>): result is { success: false; error: E } {
+export function isErr<T, E>(result: Result<T, E>): result is Failure<E> {
   return !result.success;
 }
 

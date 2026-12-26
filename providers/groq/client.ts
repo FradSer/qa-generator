@@ -1,6 +1,5 @@
 import { config } from 'dotenv';
 import { Groq } from 'groq-sdk';
-import type { ChatCompletionMessageParam } from 'groq-sdk/resources/chat/completions';
 import type { AIProviderClient } from '../../types/provider';
 
 // Load environment variables from .env file
@@ -29,19 +28,24 @@ class GroqClient implements AIProviderClient {
   }
 
   async chat(params: {
-    messages: ChatCompletionMessageParam[];
+    messages: Array<{ role: string; content: string }>;
     stream?: boolean;
     temperature?: number;
     maxTokens?: number;
     topP?: number;
   }, model?: string) {
     return this.client.chat.completions.create({
-      messages: params.messages,
+      messages: params.messages.map(({ role, content }) => {
+        if (role !== 'system' && role !== 'user' && role !== 'assistant') {
+          throw new Error('Unsupported Groq message role');
+        }
+        return { role, content };
+      }),
       model: model || this.defaultModel,
       temperature: params.temperature || 0.6,
       max_tokens: params.maxTokens || 4096,
       top_p: params.topP || 0.95,
-      stream: params.stream || true,
+      stream: params.stream ?? true,
     });
   }
 }

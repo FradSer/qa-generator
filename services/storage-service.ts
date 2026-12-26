@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Question, QAItem } from '../types/types';
 import type { Result } from '../types/result';
 import { Ok, Err } from '../types/result';
@@ -24,7 +24,12 @@ export class StorageService {
       const { questionFile } = InputValidator.validateFilePath(validatedPinyin, this.baseDir);
       
       const content = readFileSync(questionFile, 'utf-8');
-      const questions = JSON.parse(content) as Question[];
+      let questions: Question[];
+      try {
+        questions = JSON.parse(content);
+      } catch (error) {
+        return Err(new Error(`Failed to parse questions: ${error}`));
+      }
       
       // Validate structure
       if (!Array.isArray(questions)) {
@@ -71,10 +76,11 @@ export class StorageService {
       );
       
       if (validQuestions.length !== questions.length) {
-        Logger.warn(`Filtered out ${questions.length - validQuestions.length} invalid questions before saving`);
+        return Err(new Error('Invalid question object'));
       }
       
       const content = JSON.stringify(validQuestions, null, 2);
+      mkdirSync(this.baseDir, { recursive: true });
       writeFileSync(questionFile, content, 'utf-8');
       
       Logger.info(`Saved ${validQuestions.length} questions for region: ${regionPinyin}`);
@@ -149,6 +155,7 @@ export class StorageService {
       }
       
       const content = JSON.stringify(validAnswers, null, 2);
+      mkdirSync(this.baseDir, { recursive: true });
       writeFileSync(qaFile, content, 'utf-8');
       
       Logger.info(`Saved ${validAnswers.length} answers for region: ${regionPinyin}`);
