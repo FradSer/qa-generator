@@ -26,7 +26,7 @@
 - 已安装 [Bun](https://bun.sh) 运行环境
 - 有百度千帆 API 密钥（使用千帆模型时需要）
 - 有 Groq API 密钥（使用 Groq 模型时需要）
-- Node.js 18+ 版本（用于 Next.js 开发）
+- Node.js 22 或 24（用于 Next.js 开发）
 
 ## 快速上手
 

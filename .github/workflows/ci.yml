@@ -4,10 +4,10 @@ on:
   push:
     branches: [ main, develop ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, fix/bun-ci ]
 
 env:
-  NODE_VERSION: '18.x'
+  NODE_VERSION: '22.x'
   
 jobs:
   test:
@@ -16,7 +16,7 @@ jobs:
     
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [22.x, 24.x]
     
     steps:
     - name: Checkout code
@@ -67,6 +67,9 @@ jobs:
   security:
     name: Security Scan
     runs-on: ubuntu-latest
+    env:
+      SNYK_CONFIGURED: ${{ secrets.SNYK_TOKEN != '' }}
+      DEFAULT_BRANCH_PUSH: ${{ github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
     
     steps:
     - name: Checkout code
@@ -78,20 +81,28 @@ jobs:
       
     - name: Run security audit
       run: bun audit --audit-level=moderate
-      continue-on-error: true
-      
+
+    - name: Report skipped Snyk scan
+      if: env.SNYK_CONFIGURED != 'true' || env.DEFAULT_BRANCH_PUSH != 'true'
+      run: |
+        if [[ "$SNYK_CONFIGURED" != true ]]; then
+          echo "::notice::Skipping Snyk because SNYK_TOKEN is not configured or unavailable."
+        else
+          echo "::notice::Snyk runs only on pushes to the default branch."
+        fi
+
     - name: Run Snyk security scan
-      uses: snyk/actions/node@master
+      if: env.DEFAULT_BRANCH_PUSH == 'true' && env.SNYK_CONFIGURED == 'true'
+      uses: snyk/actions/node@11b673cfb4b0dc0d860a1323caa199d54950dcce
       env:
         SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
       with:
         args: --severity-threshold=medium
-      continue-on-error: true
 
   build:
     name: Build Application
     runs-on: ubuntu-latest
-    needs: [test, lint]
+    needs: [test, lint, security]
     
     steps:
     - name: Checkout code

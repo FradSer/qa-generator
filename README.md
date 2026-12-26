@@ -28,7 +28,7 @@ Before you begin, ensure you have:
   - **QianFan**: QIANFAN_ACCESS_KEY and QIANFAN_SECRET_KEY
   - **Groq**: GROQ_API_KEY
   - **OpenAI**: OPENAI_API_KEY
-- Node.js 18+ (for Next.js web interface)
+- Node.js 22 or 24 (for the Next.js web interface)
 
 ## Getting Started
 
